@@ -13,6 +13,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.dididi.subway.app
+import com.dididi.subway.data.AlertStyle
 import com.dididi.subway.data.AppSettings
 import com.dididi.subway.data.SoundStyle
 import com.dididi.subway.trip.notify.IslandText
@@ -39,11 +40,28 @@ fun SettingsSheet(onDismiss: () -> Unit) {
             HorizontalDivider(thickness = 1.dp, color = D.colors.hairline)
             com.dididi.subway.ui.common.NotifyGuideSection()
             HorizontalDivider(thickness = 1.dp, color = D.colors.hairline)
-            Toggle("锁屏时推送消息", "锁屏状态下到站会推送一条消息，手表可同步接收", s.lockScreenPush) { v ->
-                store.update { it.copy(lockScreenPush = v) }
+            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Text("提醒通知形式", style = DType.body.copy(fontWeight = FontWeight.SemiBold), color = D.colors.text)
+                Text(
+                    if (s.alertStyle == AlertStyle.PUSH) "始终发一条普通消息通知，亮屏时也不弹横幅，手表可同步接收"
+                    else "亮屏时弹出横幅提醒；锁屏时按下方设置推送消息",
+                    style = DType.caption, color = D.colors.textSecondary,
+                )
+                Segmented(AlertStyle.entries, s.alertStyle, { it.label }) { v -> store.update { it.copy(alertStyle = v) } }
+            }
+            if (s.alertStyle == AlertStyle.AUTO) {
+                Toggle("锁屏时推送消息", "锁屏状态下到站会推送一条消息，手表可同步接收", s.lockScreenPush) { v ->
+                    store.update { it.copy(lockScreenPush = v) }
+                }
             }
             SoundSection(s) { f -> store.update(f) }
-            Toggle("灵动岛闪烁", "提醒时刻岛上图标变为线路色并闪烁；关闭则常亮", s.islandFlash) { v -> store.update { it.copy(islandFlash = v) } }
+            Toggle("灵动岛", "行程倒计时显示在灵动岛 / 实时活动；关闭后只在通知栏显示普通常驻通知", s.island) { v -> store.update { it.copy(island = v) } }
+            if (s.island) {
+                Toggle("灵动岛闪烁", "提醒时刻岛上图标变为线路色并闪烁；关闭则常亮", s.islandFlash) { v -> store.update { it.copy(islandFlash = v) } }
+            }
+            Toggle("自动校准位置", "乘车时只在经过车站时定位，自动修正到站时间；会记住各站信号好坏，挑信号好的站定位", s.autoCalibrate) { v ->
+                store.update { it.copy(autoCalibrate = v) }
+            }
             HorizontalDivider(thickness = 1.dp, color = D.colors.hairline)
             Text("实验功能", style = DType.caption.copy(fontWeight = FontWeight.SemiBold), color = D.colors.textSecondary)
             Toggle("打开 App 时自动识别已上车", "仅日常路线；根据定位和时刻表判断车已开出，地下定位可能不准，识别后可撤销", s.autoDetect) { v ->

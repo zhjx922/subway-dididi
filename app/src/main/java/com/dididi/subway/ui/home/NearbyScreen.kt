@@ -13,6 +13,7 @@ import androidx.compose.material.icons.filled.MyLocation
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
 import com.dididi.subway.domain.eta.IntervalInfo
 import com.dididi.subway.data.DayType
 import com.dididi.subway.data.Direction
@@ -101,6 +102,11 @@ fun NearbyScreen(modifier: Modifier, onCitySwitched: (from: String) -> Unit = {}
     val day = app.clock.dayType(st.date)
     val engine = remember(city) { app.engine(city) }
     val pinned = routes.filter { it.isActiveNow(now, app.settings.value) }
+    // 生效中的日常路线：统一规划一次，置顶卡片和方向高亮共用
+    val plans = remember(pinned.map { it.id }, st.minutes.toInt()) {
+        pinned.associateWith { app.planner(it.city).plan(it.fromStation, it.toStation, st.minutes, day, st.date) }
+    }
+    val hints = remember(plans) { routeHints(plans) }
     val tomorrowDay = app.clock.dayType(st.date.plusDays(1))
 
     LazyColumn(
@@ -131,7 +137,7 @@ fun NearbyScreen(modifier: Modifier, onCitySwitched: (from: String) -> Unit = {}
             if (status.isNotEmpty()) Text(status, style = DType.body, color = D.colors.textSecondary, modifier = Modifier.padding(start = 4.dp, top = 8.dp))
         }
         item(key = "notify") { NotifyGuideCard() }
-        itemsIndexed(pinned, key = { _, r -> "r${r.id}" }) { i, r -> PinnedRoute(r, Modifier.staggerIn(i)) }
+        itemsIndexed(pinned, key = { _, r -> "r${r.id}" }) { i, r -> PinnedRoute(r, plans[r], Modifier.staggerIn(i)) }
         itemsIndexed(nearby, key = { _, p -> p.first.id }) { i, (s, dist) ->
             StationCard(
                 s, dist,
@@ -139,6 +145,7 @@ fun NearbyScreen(modifier: Modifier, onCitySwitched: (from: String) -> Unit = {}
                     if (line.mode == com.dididi.subway.data.LineMode.INTERVAL) engine.intervalAt(s.id, line, d, st.minutes, day, st.date) else null) } }
                     .filter { it.direction.terminalId != s.id },
                 st.minutes,
+                hints = hints[s.id].orEmpty(),
                 tomorrowFirst = { line, d -> d.officialDepartures(tomorrowDay, s.id)?.firstOrNull() ?: engine.window(s.id, line, d, tomorrowDay, st.date.plusDays(1))?.first },
                 modifier = Modifier.staggerIn(i + pinned.size),
             )
@@ -146,17 +153,26 @@ fun NearbyScreen(modifier: Modifier, onCitySwitched: (from: String) -> Unit = {}
     }
 }
 
+/** 站点 → (线路, 方向) → 路线名：日常路线每段在哪站、坐哪条线哪个方向。起点和换乘站都算。 */
+private fun routeHints(plans: Map<CommuteRoute, com.dididi.subway.domain.route.RoutePlan?>): Map<String, Map<Pair<String, Boolean>, String>> {
+    val out = mutableMapOf<String, MutableMap<Pair<String, Boolean>, String>>()
+    plans.forEach { (r, plan) ->
+        plan?.legs?.forEach { leg ->
+            val m = out.getOrPut(leg.fromStation) { mutableMapOf() }
+            val key = leg.line.id to leg.forward
+            m[key] = m[key]?.let { if (r.name in it.split("/")) it else "$it/${r.name}" } ?: r.name
+        }
+    }
+    return out
+}
+
 private data class Board(val line: Line, val direction: Direction, val deps: List<Departure>, val interval: com.dididi.subway.domain.eta.IntervalInfo? = null)
 
 @Composable
-private fun PinnedRoute(r: CommuteRoute, modifier: Modifier) {
+private fun PinnedRoute(r: CommuteRoute, plan: com.dididi.subway.domain.route.RoutePlan?, modifier: Modifier) {
     val ctx = LocalContext.current
     val app = ctx.app
     val tt = app.timetable(r.city)
-    val plan = remember(r.id) {
-        val st = app.clock.serviceTime(LocalDateTime.now())
-        app.planner(r.city).plan(r.fromStation, r.toStation, st.minutes, app.clock.dayType(st.date), st.date)
-    }
     DCard(modifier) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
@@ -179,6 +195,7 @@ private fun PinnedRoute(r: CommuteRoute, modifier: Modifier) {
 @Composable
 private fun StationCard(
     s: Station, dist: Float, boards: List<Board>, now: Double,
+    hints: Map<Pair<String, Boolean>, String>,
     tomorrowFirst: (Line, Direction) -> Int?, modifier: Modifier,
 ) {
     val ctx = LocalContext.current
@@ -191,14 +208,14 @@ private fun StationCard(
         }
         boards.forEachIndexed { i, b ->
             if (i > 0) HorizontalDivider(Modifier.padding(start = 18.dp), thickness = 1.dp, color = D.colors.hairline)
-            DirectionRow(b, s, now, tt, tomorrowFirst(b.line, b.direction))
+            DirectionRow(b, s, now, tt, tomorrowFirst(b.line, b.direction), hints[b.line.id to b.direction.forward])
         }
         Spacer(Modifier.height(6.dp))
     }
 }
 
 @Composable
-private fun DirectionRow(b: Board, s: Station, now: Double, tt: com.dididi.subway.data.Timetable, tomorrowFirst: Int?) {
+private fun DirectionRow(b: Board, s: Station, now: Double, tt: com.dididi.subway.data.Timetable, tomorrowFirst: Int?, hint: String? = null) {
     val ctx = LocalContext.current
     val (line, dir, deps) = b
     val info = b.interval
@@ -207,8 +224,16 @@ private fun DirectionRow(b: Board, s: Station, now: Double, tt: com.dididi.subwa
     val terminal = dir.name.removePrefix("往").removeSuffix("方向")
     val next = line.nextStation(s.id, dir.forward)?.let { tt.stationById[it]?.name }
     fun name(id: String) = tt.stationById[id]?.name ?: id
+    // 日常路线要坐的方向：线路色淡底 + 左侧细竖条，克制地提示
+    val highlight = hint != null && !ended
+    val tint = line.composeColor()
+    val tintAlpha = if (androidx.compose.foundation.isSystemInDarkTheme()) 0.12f else 0.08f
     Row(
-        Modifier.fillMaxWidth().alpha(if (ended) 0.45f else 1f).padding(horizontal = 18.dp, vertical = 12.dp),
+        Modifier.fillMaxWidth().alpha(if (ended) 0.45f else 1f)
+            .then(if (highlight) Modifier.background(tint.copy(alpha = tintAlpha)).drawBehind {
+                drawRect(tint.copy(alpha = 0.6f), size = androidx.compose.ui.geometry.Size(3.dp.toPx(), size.height))
+            } else Modifier)
+            .padding(horizontal = 18.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Column(Modifier.weight(1f)) {
@@ -224,7 +249,9 @@ private fun DirectionRow(b: Board, s: Station, now: Double, tt: com.dididi.subwa
                     },
                     style = DType.caption, color = D.colors.textSecondary, maxLines = 1,
                     overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f, fill = false),
                 )
+                if (highlight) { Spacer(Modifier.width(6.dp)); Pill(hint!!) }
             }
             Spacer(Modifier.height(6.dp))
             if (ended) {

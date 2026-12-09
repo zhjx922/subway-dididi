@@ -8,12 +8,20 @@ import kotlinx.coroutines.flow.asStateFlow
 /** 声音提醒形式。 */
 enum class SoundStyle(val label: String) { BEEP("滴滴滴"), VOICE("语音播报"), BEEP_AND_VOICE("滴滴滴+语音") }
 
+/** 到站提醒的通知形式：AUTO 锁屏推送、亮屏横幅；PUSH 始终发普通消息通知。 */
+enum class AlertStyle(val label: String) { AUTO("横幅提醒"), PUSH("普通通知") }
+
 /** 全局设置，SharedPreferences 存储。 */
 data class AppSettings(
     val arriveLeadSec: Int = 60,
     val boardLeadSec: Int = 60,
     val lockScreenPush: Boolean = true,
     val islandFlash: Boolean = true,
+    /** 灵动岛 / Live Updates；关闭后行程通知降级为普通常驻通知。 */
+    val island: Boolean = true,
+    val alertStyle: AlertStyle = AlertStyle.AUTO,
+    /** 乘车时在站点附近定位，自动修正到站时间。 */
+    val autoCalibrate: Boolean = true,
     /** 实验：打开 App 时自动识别已上车（仅日常路线）。 */
     val autoDetect: Boolean = true,
     /** 声音提醒：总开关、形式、仅连接耳机时生效。 */
@@ -43,6 +51,9 @@ class SettingsStore(context: Context) {
         boardLeadSec = sp.getInt("boardLeadSec", 60),
         lockScreenPush = sp.getBoolean("lockScreenPush", true),
         islandFlash = sp.getBoolean("islandFlash", true),
+        island = sp.getBoolean("island", true),
+        alertStyle = runCatching { AlertStyle.valueOf(sp.getString("alertStyle", null)!!) }.getOrDefault(AlertStyle.AUTO),
+        autoCalibrate = sp.getBoolean("autoCalibrate", true),
         autoDetect = sp.getBoolean("autoDetect", true),
         soundAlert = sp.getBoolean("soundAlert", false),
         soundStyle = runCatching { SoundStyle.valueOf(sp.getString("soundStyle", null)!!) }.getOrDefault(SoundStyle.BEEP_AND_VOICE),
@@ -58,6 +69,7 @@ class SettingsStore(context: Context) {
         val s = f(_state.value)
         sp.edit().putInt("arriveLeadSec", s.arriveLeadSec).putInt("boardLeadSec", s.boardLeadSec)
             .putBoolean("lockScreenPush", s.lockScreenPush).putBoolean("islandFlash", s.islandFlash)
+            .putBoolean("island", s.island).putString("alertStyle", s.alertStyle.name).putBoolean("autoCalibrate", s.autoCalibrate)
             .putBoolean("autoDetect", s.autoDetect)
             .putBoolean("soundAlert", s.soundAlert).putString("soundStyle", s.soundStyle.name)
             .putBoolean("soundHeadsetOnly", s.soundHeadsetOnly).putBoolean("sleepMode", s.sleepMode)

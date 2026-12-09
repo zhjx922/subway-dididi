@@ -100,6 +100,7 @@ fun TripScreen(modifier: Modifier) {
                                 passed = s.minutes <= nowMin,
                                 current = phase is TripPhase.Riding && phase.legIndex == li && phase.nextStop?.stationId == s.stationId,
                                 end = i == stops.lastIndex,
+                                calibrated = s.stationId in t.calibrated,
                             ) {
                                 hf.performHapticFeedback(HapticFeedbackType.Confirm)
                                 app.trips.update { TripLogic.confirmStop(it, li, s.stationId, nowMin) }
@@ -202,7 +203,7 @@ private fun SleepToggle() {
 @Composable
 private fun StopRow(
     name: String, time: String, color: Color, first: Boolean, last: Boolean,
-    passed: Boolean, current: Boolean, end: Boolean, onClick: () -> Unit,
+    passed: Boolean, current: Boolean, end: Boolean, calibrated: Boolean = false, onClick: () -> Unit,
 ) {
     val faded = if (passed) D.colors.textTertiary else D.colors.text
     Row(Modifier.fillMaxWidth().height(46.dp).pressable(onClick).padding(horizontal = 18.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -219,6 +220,7 @@ private fun StopRow(
         Spacer(Modifier.width(14.dp))
         Text(name, style = if (end || current) DType.body.copy(fontWeight = FontWeight.Bold) else DType.body, color = faded, modifier = Modifier.weight(1f))
         if (current) { Pill("下一站"); Spacer(Modifier.width(8.dp)) }
+        if (calibrated) { Pill("已校准"); Spacer(Modifier.width(8.dp)) }
         Text(time, style = DType.caption, color = if (passed) D.colors.textTertiary else D.colors.textSecondary)
     }
 }

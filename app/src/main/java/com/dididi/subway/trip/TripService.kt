@@ -7,6 +7,7 @@ import android.content.Context
 import android.content.Intent
 import android.content.pm.ServiceInfo
 import android.os.Build
+import android.util.Log
 import androidx.lifecycle.LifecycleService
 import androidx.lifecycle.lifecycleScope
 import com.dididi.subway.MainActivity
@@ -32,10 +33,16 @@ class TripService : LifecycleService() {
 
     private lateinit var notifier: IslandNotifier
     private var ticker: Job? = null
+    /** 前台服务类型在创建时定一次：有定位权限才带 location（后台不能再补加）。 */
+    private var fgsType = 0
 
     override fun onCreate() {
         super.onCreate()
         notifier = IslandNotifier(this)
+        val canLocate = hasLocationPermission()
+        if (Build.VERSION.SDK_INT >= 34) fgsType = ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE or
+            (if (canLocate) ServiceInfo.FOREGROUND_SERVICE_TYPE_LOCATION else 0)
+        if (canLocate) lifecycleScope.launch { calibrateLoop() }
         lifecycleScope.launch {
             combine(app.trips.trip, app.settings.state) { t, st -> t to st }.collectLatest { (trip, settings) ->
                 if (trip == null) { cancelAlarms(); stopForeground(STOP_FOREGROUND_REMOVE); stopSelf(); return@collectLatest }
@@ -56,6 +63,56 @@ class TripService : LifecycleService() {
             }
         }
     }
+
+    private fun hasLocationPermission() = androidx.core.content.ContextCompat.checkSelfPermission(
+        this, android.Manifest.permission.ACCESS_COARSE_LOCATION) == android.content.pm.PackageManager.PERMISSION_GRANTED
+
+    /**
+     * 自动校准位置：只在列车预计停靠所选车站的窗口里定位一次，平时不定位。
+     * 校准后行程更新，下面的 collectLatest 会重排到站提醒。
+     */
+    private suspend fun calibrateLoop() {
+        val seq = app.signals.nextTripSeq()
+        val exclude = mutableSetOf<String>()
+        var used = 0
+        var tripKey: Any? = null
+        combine(app.trips.trip, app.settings.state) { t, st -> t to st.autoCalibrate }.collectLatest { (trip, enabled) ->
+            if (trip == null || !enabled) return@collectLatest
+            val key = Triple(trip.date, trip.city, trip.legs.first().fromStation)
+            if (key != tripKey) { tripKey = key; exclude.clear(); used = 0 }
+            while (true) {
+                val now = app.clock.serviceTime(LocalDateTime.now()).minutes
+                val probe = Calibration.nextProbe(trip, now, exclude, used, { app.signals.get(trip.city, it) }, seq) ?: return@collectLatest
+                val waitMs = ((probe.atMinutes - now) * 60_000).toLong()
+                if (waitMs > 0) delay(waitMs)
+                exclude += probe.stationId
+                val at = app.clock.serviceTime(LocalDateTime.now()).minutes
+                val phase = TripLogic.phase(trip, at)
+                if (phase !is TripPhase.Riding || phase.legIndex != probe.legIndex) continue   // 没在这段车上，跳过不计次
+                used++
+                val fix = com.dididi.subway.ui.common.Locator.fresh(this, 10_000)?.let {
+                    Fix(it.latitude, it.longitude, if (it.hasAccuracy()) it.accuracy else 999f, it.time)
+                }
+                val tt = app.timetable(trip.city)
+                app.signals.record(trip.city, probe.stationId,
+                    SignalSample(Calibration.usable(fix, probe, trip, tt), fix?.accuracy, cellLevel()))
+                if (fix == null) { Log.d(TAG, "calibrate ${probe.stationId}: no fix"); continue }
+                val nowMs = System.currentTimeMillis()
+                // 用定位时刻而不是现在，定位本身可能花了几秒
+                val fixMin = app.clock.serviceTime(LocalDateTime.now()).minutes - (nowMs - fix.timeMs) / 60_000.0
+                val station = Calibration.check(trip, probe, fix, nowMs, fixMin, tt)
+                Log.d(TAG, "calibrate ${probe.stationId}: acc=${fix.accuracy} -> $station")
+                if (station != null) {
+                    app.trips.update { TripLogic.confirmStop(it, probe.legIndex, station, fixMin).copy(calibrated = it.calibrated + station) }
+                    return@collectLatest   // 行程已变，collectLatest 会用新行程重新排
+                }
+            }
+        }
+    }
+
+    private fun cellLevel(): Int? = if (Build.VERSION.SDK_INT >= 28)
+        runCatching { getSystemService(android.telephony.TelephonyManager::class.java)?.signalStrength?.level }.getOrNull()
+    else null
 
     private fun reducedMotion() =
         android.provider.Settings.Global.getFloat(contentResolver, android.provider.Settings.Global.ANIMATOR_DURATION_SCALE, 1f) == 0f
@@ -93,10 +150,13 @@ class TripService : LifecycleService() {
             points = journey.points,
             journeyProgress = journey.progressAt(now),
             alertIcon = alertIcon,
+            island = app.settings.value.island,
         )
         val n = notifier.build(content, openApp(this))
-        if (Build.VERSION.SDK_INT >= 34) startForeground(NOTIF_ID, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE)
-        else startForeground(NOTIF_ID, n)
+        if (Build.VERSION.SDK_INT >= 34) {
+            try { startForeground(NOTIF_ID, n, fgsType) }
+            catch (e: SecurityException) { fgsType = ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE; startForeground(NOTIF_ID, n, fgsType) }
+        } else startForeground(NOTIF_ID, n)
         return phase is TripPhase.Arrived
     }
 
@@ -161,6 +221,7 @@ class TripService : LifecycleService() {
 
     companion object {
         const val NOTIF_ID = 1001
+        private const val TAG = "Calibration"
         const val ACTION_STOP = "com.dididi.subway.STOP_TRIP"
 
         /** 仅 debug：delayMs 后按真实闹钟路径触发一次到站提醒（wake=true 为睡眠模式叫醒）。 */
@@ -195,8 +256,9 @@ class AlertReceiver : BroadcastReceiver() {
         val code = intent.getIntExtra("code", 0)
         val notifier = IslandNotifier(context)
         val locked = context.getSystemService(android.app.KeyguardManager::class.java).isKeyguardLocked
-        if (locked && context.app.settings.value.lockScreenPush)
-            notifier.push(PUSH_ID_BASE + code, title, text, intent.getIntExtra("color", 0), TripService.openApp(context))
+        val pushOnly = context.app.settings.value.alertStyle == com.dididi.subway.data.AlertStyle.PUSH
+        if (pushOnly || (locked && context.app.settings.value.lockScreenPush))
+            notifier.push(PUSH_ID_BASE + code, title, text, intent.getIntExtra("color", 0), TripService.openApp(context), quiet = pushOnly)
         else notifier.alert(ALERT_ID_BASE + code, title, text, TripService.openApp(context))
         // 睡眠模式：持续叫醒，替代普通声音提醒
         val speech = intent.getStringExtra("speech")

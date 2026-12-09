@@ -26,6 +26,8 @@ data class IslandContent(
     val journeyProgress: Int = 0,
     /** 提醒时刻的"亮"帧：岛图标显示为线路色实心圆。 */
     val alertIcon: Boolean = false,
+    /** false：不请求灵动岛 / Live Updates，降级为普通常驻通知。 */
+    val island: Boolean = true,
 )
 
 /**
@@ -57,6 +59,12 @@ class IslandNotifier(private val context: Context) {
             enableVibration(true); vibrationPattern = longArrayOf(0, 300, 150, 300, 150, 300)
             lockscreenVisibility = Notification.VISIBILITY_PUBLIC
         })
+        // 「普通通知」形式：默认重要性，有声音振动、锁屏可见、手表可同步，但不弹横幅
+        nm.createNotificationChannel(NotificationChannel(CH_MSG, "到站消息（不弹横幅）", NotificationManager.IMPORTANCE_DEFAULT).apply {
+            description = "地铁滴滴滴：提醒形式选「普通通知」时使用"
+            enableVibration(true); vibrationPattern = longArrayOf(0, 300, 150, 300, 150, 300)
+            lockscreenVisibility = Notification.VISIBILITY_PUBLIC
+        })
     }
 
     fun build(c: IslandContent, contentIntent: PendingIntent): Notification {
@@ -77,8 +85,8 @@ class IslandNotifier(private val context: Context) {
         if (Build.VERSION.SDK_INT >= 24) b.setChronometerCountDown(true)
 
         // 提醒时刻：岛上的图标换成线路色实心圆（真机验证：HyperOS 岛会保留位图颜色；setColorized 会让岛消失，不能用）
-        if (c.alertIcon) b.setSmallIcon(android.graphics.drawable.Icon.createWithBitmap(alertBitmap(c.lineColor)))
-        if (Build.VERSION.SDK_INT >= 36) {
+        if (c.island && c.alertIcon) b.setSmallIcon(android.graphics.drawable.Icon.createWithBitmap(alertBitmap(c.lineColor)))
+        if (c.island && Build.VERSION.SDK_INT >= 36) {
             b.setShortCriticalText(c.shortText)
             val style = Notification.ProgressStyle()
                 .setStyledByProgress(true)
@@ -96,6 +104,7 @@ class IslandNotifier(private val context: Context) {
         }
 
         val n = b.build()
+        if (!c.island) return n
         // 未经小米授权的应用发焦点参数会 onAuthFailed，所以走 Android 原生 Live Updates：
         // HyperOS 4 会自动把提升为常驻的通知转成超级岛，岛右侧显示 shortCriticalText。
         n.extras.putBoolean(EXTRA_REQUEST_PROMOTED, true)
@@ -135,8 +144,8 @@ class IslandNotifier(private val context: Context) {
     fun cancelWake() = nm.cancel(WAKE_ID)
 
     /** 锁屏时的普通推送：可清除、非常驻，手表/手环的通知转发能识别。 */
-    fun push(id: Int, title: String, text: String, color: Int, contentIntent: PendingIntent) {
-        val n = Notification.Builder(context, CH_PUSH)
+    fun push(id: Int, title: String, text: String, color: Int, contentIntent: PendingIntent, quiet: Boolean = false) {
+        val n = Notification.Builder(context, if (quiet) CH_MSG else CH_PUSH)
             .setSmallIcon(R.drawable.ic_stat_dididi)
             .setContentTitle(title)
             .setContentText(text)
@@ -208,6 +217,7 @@ class IslandNotifier(private val context: Context) {
         const val CH_TRIP = "trip"
         const val CH_ALERT = "alert"
         const val CH_PUSH = "alert_push"
+        const val CH_MSG = "alert_msg"
         const val CH_WAKE = "wake"
         const val WAKE_ID = 1002
         const val EXTRA_REQUEST_PROMOTED = "android.requestPromotedOngoing"

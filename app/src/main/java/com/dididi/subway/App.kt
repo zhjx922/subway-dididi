@@ -46,6 +46,7 @@ class App : Application() {
     companion object { const val AUTO_SWITCH_METERS = 60_000f }
     val db by lazy { AppDatabase.create(this) }
     val trips by lazy { TripStore() }
+    val signals by lazy { com.dididi.subway.data.SignalStore(this) }
     val settings by lazy { com.dididi.subway.data.SettingsStore(this) }
 }
 

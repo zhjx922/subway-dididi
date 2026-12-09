@@ -12,6 +12,8 @@ data class Trip(
     val day: com.dididi.subway.data.DayType = com.dididi.subway.data.DayType.WEEKDAY,
     /** 行程所属城市；切换城市不影响进行中的行程。 */
     val city: String = "beijing",
+    /** 已经按定位自动校准过的车站，同一站不再重复校准。 */
+    val calibrated: Set<String> = emptySet(),
 ) {
     val destination get() = legs.last().toStation
 }
