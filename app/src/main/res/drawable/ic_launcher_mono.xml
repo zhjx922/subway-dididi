@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 主题图标（Android 13+）单色版：与前景同形，全部单色。 -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
+    <path android:fillColor="#FFFFFFFF" android:fillType="evenOdd"
+        android:pathData="M34,30H54A8,8 0,0 1,62 38V64A8,8 0,0 1,54 72H34A8,8 0,0 1,26 64V38A8,8 0,0 1,34 30Z
+            M33,35H41.5A2,2 0,0 1,43.5 37V46A2,2 0,0 1,41.5 48H33A2,2 0,0 1,31 46V37A2,2 0,0 1,33 35Z
+            M46.5,35H55A2,2 0,0 1,57 37V46A2,2 0,0 1,55 48H46.5A2,2 0,0 1,44.5 46V37A2,2 0,0 1,46.5 35Z
+            M26,52.5H62V56H26Z
+            M33,63m-2.6,0a2.6,2.6 0,1 0,5.2 0a2.6,2.6 0,1 0,-5.2 0Z
+            M55,63m-2.6,0a2.6,2.6 0,1 0,5.2 0a2.6,2.6 0,1 0,-5.2 0Z" />
+    <path android:fillColor="#FFFFFFFF" android:pathData="M31,72L27,80H31.5L35.5,72Z M57,72L61,80H56.5L52.5,72Z" />
+    <path android:strokeColor="#FFFFFFFF" android:strokeWidth="3.6" android:strokeLineCap="round" android:fillColor="#00000000"
+        android:pathData="M67.5,38.6A7,7 0,0 1,69.9 45.2 M70.7,34.8A12,12 0,0 1,74.8 46.1 M73.9,31A17,17 0,0 1,79.7 47" />
+</vector>

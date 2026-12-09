@@ -1,0 +1,14 @@
+.gradle/
+build/
+local.properties
+.idea/
+*.iml
+.DS_Store
+tools/scraper/__pycache__/
+# 抓取的原始网页/图片缓存（约 340MB），可用 tools/scraper 脚本重新下载
+tools/scraper/raw/
+*.pyc
+tools/scraper/shanghai/raw/
+
+# 构建产物 APK，走 GitHub Release
+dist/

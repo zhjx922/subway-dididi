@@ -1,0 +1,1513 @@
+{
+ "10": {
+  "forward": {
+   "巴沟": {
+    "first": 277,
+    "last": 1375,
+    "lastAny": 1375,
+    "halfLast": {
+     "成寿寺": 1375
+    }
+   },
+   "苏州街": {
+    "first": 279,
+    "last": 1377,
+    "lastAny": 1377,
+    "halfLast": {
+     "成寿寺": 1377,
+     "巴沟": 1353
+    }
+   },
+   "海淀黄庄": {
+    "first": 281,
+    "last": 1379,
+    "lastAny": 1379,
+    "halfLast": {
+     "巴沟": 1355,
+     "成寿寺": 1379
+    }
+   },
+   "知春里": {
+    "first": 283,
+    "last": 1381,
+    "lastAny": 1381,
+    "halfLast": {
+     "成寿寺": 1381,
+     "巴沟": 1357
+    }
+   },
+   "知春路": {
+    "first": 285,
+    "last": 1383,
+    "lastAny": 1383,
+    "halfLast": {
+     "巴沟": 1359,
+     "成寿寺": 1383
+    }
+   },
+   "西土城": {
+    "first": 287,
+    "last": 1385,
+    "lastAny": 1385,
+    "halfLast": {
+     "巴沟": 1361,
+     "成寿寺": 1385
+    }
+   },
+   "牡丹园": {
+    "first": 290,
+    "last": 1387,
+    "lastAny": 1387,
+    "halfLast": {
+     "成寿寺": 1387,
+     "巴沟": 1363
+    }
+   },
+   "健德门": {
+    "first": 292,
+    "last": 1389,
+    "lastAny": 1389,
+    "halfLast": {
+     "成寿寺": 1389,
+     "巴沟": 1365
+    }
+   },
+   "北土城": {
+    "first": 294,
+    "last": 1391,
+    "lastAny": 1391,
+    "halfLast": {
+     "成寿寺": 1391,
+     "巴沟": 1367
+    }
+   },
+   "安贞门": {
+    "first": 296,
+    "last": 1394,
+    "lastAny": 1394,
+    "halfLast": {
+     "巴沟": 1370,
+     "成寿寺": 1394
+    }
+   },
+   "惠新西街南口": {
+    "first": 298,
+    "last": 1396,
+    "lastAny": 1396,
+    "halfLast": {
+     "成寿寺": 1396,
+     "巴沟": 1372
+    }
+   },
+   "芍药居": {
+    "first": 301,
+    "last": 1399,
+    "lastAny": 1399,
+    "halfLast": {
+     "成寿寺": 1399,
+     "巴沟": 1375
+    }
+   },
+   "太阳宫": {
+    "first": 303,
+    "last": 1401,
+    "lastAny": 1401,
+    "halfLast": {
+     "巴沟": 1377,
+     "成寿寺": 1401
+    }
+   },
+   "三元桥": {
+    "first": 306,
+    "last": 1404,
+    "lastAny": 1404,
+    "halfLast": {
+     "巴沟": 1380,
+     "成寿寺": 1404
+    }
+   },
+   "亮马桥": {
+    "first": 309,
+    "last": 1406,
+    "lastAny": 1406,
+    "halfLast": {
+     "巴沟": 1382,
+     "成寿寺": 1406
+    }
+   },
+   "农业展览馆": {
+    "first": 311,
+    "last": 1408,
+    "lastAny": 1408,
+    "halfLast": {
+     "成寿寺": 1408,
+     "巴沟": 1384
+    }
+   },
+   "团结湖": {
+    "first": 312,
+    "last": 1410,
+    "lastAny": 1410,
+    "halfLast": {
+     "成寿寺": 1410,
+     "巴沟": 1386
+    }
+   },
+   "呼家楼": {
+    "first": 314,
+    "last": 1412,
+    "lastAny": 1412,
+    "halfLast": {
+     "成寿寺": 1412,
+     "巴沟": 1388
+    }
+   },
+   "金台夕照": {
+    "first": 316,
+    "last": 1414,
+    "lastAny": 1414,
+    "halfLast": {
+     "巴沟": 1390,
+     "成寿寺": 1414
+    }
+   },
+   "国贸": {
+    "first": 318,
+    "last": 1416,
+    "lastAny": 1416,
+    "halfLast": {
+     "成寿寺": 1416,
+     "巴沟": 1392
+    }
+   },
+   "双井": {
+    "first": 321,
+    "last": 1419,
+    "lastAny": 1419,
+    "halfLast": {
+     "巴沟": 1395,
+     "成寿寺": 1419
+    }
+   },
+   "劲松": {
+    "first": 323,
+    "last": 1421,
+    "lastAny": 1421,
+    "halfLast": {
+     "巴沟": 1397,
+     "成寿寺": 1421
+    }
+   },
+   "潘家园": {
+    "first": 325,
+    "last": 1423,
+    "lastAny": 1423,
+    "halfLast": {
+     "成寿寺": 1423,
+     "巴沟": 1399
+    }
+   },
+   "十里河": {
+    "first": 327,
+    "last": 1425,
+    "lastAny": 1425,
+    "halfLast": {
+     "成寿寺": 1425,
+     "巴沟": 1401
+    }
+   },
+   "分钟寺": {
+    "first": 330,
+    "last": 1427,
+    "lastAny": 1427,
+    "halfLast": {
+     "成寿寺": 1427,
+     "巴沟": 1403
+    }
+   },
+   "成寿寺": {
+    "first": 332,
+    "last": 1405,
+    "lastAny": 1405,
+    "halfLast": {
+     "巴沟": 1405
+    }
+   },
+   "宋家庄": {
+    "first": 307,
+    "last": 1408,
+    "lastAny": 1408,
+    "halfLast": {
+     "成寿寺": 1325,
+     "巴沟": 1408
+    }
+   },
+   "石榴庄": {
+    "first": 310,
+    "last": 1410,
+    "lastAny": 1410,
+    "halfLast": {
+     "巴沟": 1410,
+     "成寿寺": 1327
+    }
+   },
+   "大红门": {
+    "first": 313,
+    "last": 1412,
+    "lastAny": 1412,
+    "halfLast": {
+     "巴沟": 1412,
+     "成寿寺": 1329
+    }
+   },
+   "角门东": {
+    "first": 315,
+    "last": 1415,
+    "lastAny": 1415,
+    "halfLast": {
+     "成寿寺": 1331,
+     "巴沟": 1415
+    }
+   },
+   "角门西": {
+    "first": 317,
+    "last": 1417,
+    "lastAny": 1417,
+    "halfLast": {
+     "巴沟": 1417,
+     "成寿寺": 1333
+    }
+   },
+   "草桥": {
+    "first": 320,
+    "last": 1420,
+    "lastAny": 1420,
+    "halfLast": {
+     "成寿寺": 1337,
+     "巴沟": 1420
+    }
+   },
+   "纪家庙": {
+    "first": 323,
+    "last": 1422,
+    "lastAny": 1422,
+    "halfLast": {
+     "成寿寺": 1339,
+     "巴沟": 1422
+    }
+   },
+   "首经贸": {
+    "first": 325,
+    "last": 1424,
+    "lastAny": 1424,
+    "halfLast": {
+     "成寿寺": 1341,
+     "巴沟": 1424
+    }
+   },
+   "丰台": {
+    "first": 328,
+    "last": 1428,
+    "lastAny": 1428,
+    "halfLast": {
+     "巴沟": 1428,
+     "成寿寺": 1348
+    }
+   },
+   "泥洼": {
+    "first": 331,
+    "last": 1430,
+    "lastAny": 1430,
+    "halfLast": {
+     "巴沟": 1430,
+     "成寿寺": 1350
+    }
+   },
+   "西局": {
+    "first": 332,
+    "last": 1432,
+    "lastAny": 1432,
+    "halfLast": {
+     "巴沟": 1432,
+     "成寿寺": 1352
+    }
+   },
+   "六里桥": {
+    "first": 335,
+    "last": 1435,
+    "lastAny": 1435,
+    "halfLast": {
+     "巴沟": 1435,
+     "成寿寺": 1354
+    }
+   },
+   "莲花桥": {
+    "first": 339,
+    "last": 1439,
+    "lastAny": 1439,
+    "halfLast": {
+     "成寿寺": 1358,
+     "巴沟": 1439
+    }
+   },
+   "公主坟": {
+    "first": 341,
+    "last": 1441,
+    "lastAny": 1441,
+    "halfLast": {
+     "成寿寺": 1360,
+     "巴沟": 1441
+    }
+   },
+   "西钓鱼台": {
+    "first": 344,
+    "last": 1444,
+    "lastAny": 1444,
+    "halfLast": {
+     "巴沟": 1444,
+     "成寿寺": 1364
+    }
+   },
+   "慈寿寺": {
+    "first": 346,
+    "last": 1446,
+    "lastAny": 1446,
+    "halfLast": {
+     "巴沟": 1446,
+     "成寿寺": 1366
+    }
+   },
+   "车道沟": {
+    "first": 271,
+    "last": 1449,
+    "lastAny": 1449,
+    "halfLast": {
+     "巴沟": 1449,
+     "成寿寺": 1368
+    }
+   },
+   "长春桥": {
+    "first": 273,
+    "last": 1451,
+    "lastAny": 1451,
+    "halfLast": {
+     "巴沟": 1451,
+     "成寿寺": 1371
+    }
+   },
+   "火器营": {
+    "first": 275,
+    "last": 1453,
+    "lastAny": 1453,
+    "halfLast": {
+     "巴沟": 1453,
+     "成寿寺": 1373
+    }
+   }
+  },
+  "backward": {
+   "巴沟": {
+    "first": 289,
+    "last": 1459,
+    "lastAny": 1459,
+    "halfLast": {
+     "车道沟": 1459
+    }
+   },
+   "苏州街": {
+    "first": 379,
+    "last": 1457,
+    "lastAny": 1457,
+    "halfLast": {
+     "车道沟": 1457
+    }
+   },
+   "海淀黄庄": {
+    "first": 377,
+    "last": 1455,
+    "lastAny": 1455,
+    "halfLast": {
+     "车道沟": 1455
+    }
+   },
+   "知春里": {
+    "first": 375,
+    "last": 1453,
+    "lastAny": 1453,
+    "halfLast": {
+     "车道沟": 1453
+    }
+   },
+   "知春路": {
+    "first": 372,
+    "last": 1451,
+    "lastAny": 1451,
+    "halfLast": {
+     "车道沟": 1451
+    }
+   },
+   "西土城": {
+    "first": 370,
+    "last": 1449,
+    "lastAny": 1449,
+    "halfLast": {
+     "车道沟": 1449
+    }
+   },
+   "牡丹园": {
+    "first": 368,
+    "last": 1447,
+    "lastAny": 1447,
+    "halfLast": {
+     "车道沟": 1447
+    }
+   },
+   "健德门": {
+    "first": 366,
+    "last": 1445,
+    "lastAny": 1445,
+    "halfLast": {
+     "车道沟": 1445
+    }
+   },
+   "北土城": {
+    "first": 364,
+    "last": 1442,
+    "lastAny": 1442,
+    "halfLast": {
+     "车道沟": 1442
+    }
+   },
+   "安贞门": {
+    "first": 362,
+    "last": 1440,
+    "lastAny": 1440,
+    "halfLast": {
+     "车道沟": 1440
+    }
+   },
+   "惠新西街南口": {
+    "first": 360,
+    "last": 1438,
+    "lastAny": 1438,
+    "halfLast": {
+     "车道沟": 1438
+    }
+   },
+   "芍药居": {
+    "first": 356,
+    "last": 1435,
+    "lastAny": 1435,
+    "halfLast": {
+     "车道沟": 1435
+    }
+   },
+   "太阳宫": {
+    "first": 355,
+    "last": 1433,
+    "lastAny": 1433,
+    "halfLast": {
+     "车道沟": 1433
+    }
+   },
+   "三元桥": {
+    "first": 352,
+    "last": 1430,
+    "lastAny": 1430,
+    "halfLast": {
+     "车道沟": 1430
+    }
+   },
+   "亮马桥": {
+    "first": 349,
+    "last": 1428,
+    "lastAny": 1428,
+    "halfLast": {
+     "车道沟": 1428
+    }
+   },
+   "农业展览馆": {
+    "first": 347,
+    "last": 1426,
+    "lastAny": 1426,
+    "halfLast": {
+     "车道沟": 1426
+    }
+   },
+   "团结湖": {
+    "first": 346,
+    "last": 1424,
+    "lastAny": 1424,
+    "halfLast": {
+     "车道沟": 1424
+    }
+   },
+   "呼家楼": {
+    "first": 343,
+    "last": 1422,
+    "lastAny": 1422,
+    "halfLast": {
+     "车道沟": 1422
+    }
+   },
+   "金台夕照": {
+    "first": 342,
+    "last": 1420,
+    "lastAny": 1420,
+    "halfLast": {
+     "车道沟": 1420
+    }
+   },
+   "国贸": {
+    "first": 339,
+    "last": 1418,
+    "lastAny": 1418,
+    "halfLast": {
+     "车道沟": 1418
+    }
+   },
+   "双井": {
+    "first": 337,
+    "last": 1415,
+    "lastAny": 1415,
+    "halfLast": {
+     "车道沟": 1415
+    }
+   },
+   "劲松": {
+    "first": 335,
+    "last": 1413,
+    "lastAny": 1413,
+    "halfLast": {
+     "车道沟": 1413
+    }
+   },
+   "潘家园": {
+    "first": 333,
+    "last": 1411,
+    "lastAny": 1411,
+    "halfLast": {
+     "车道沟": 1411
+    }
+   },
+   "十里河": {
+    "first": 331,
+    "last": 1409,
+    "lastAny": 1409,
+    "halfLast": {
+     "车道沟": 1409
+    }
+   },
+   "分钟寺": {
+    "first": 328,
+    "last": 1407,
+    "lastAny": 1407,
+    "halfLast": {
+     "车道沟": 1407
+    }
+   },
+   "成寿寺": {
+    "first": 326,
+    "last": 1404,
+    "lastAny": 1404,
+    "halfLast": {
+     "车道沟": 1404
+    }
+   },
+   "宋家庄": {
+    "first": 336,
+    "last": 1402,
+    "lastAny": 1402,
+    "halfLast": {
+     "车道沟": 1402
+    }
+   },
+   "石榴庄": {
+    "first": 334,
+    "last": 1399,
+    "lastAny": 1399,
+    "halfLast": {
+     "车道沟": 1399
+    }
+   },
+   "大红门": {
+    "first": 331,
+    "last": 1397,
+    "lastAny": 1397,
+    "halfLast": {
+     "车道沟": 1397
+    }
+   },
+   "角门东": {
+    "first": 329,
+    "last": 1395,
+    "lastAny": 1395,
+    "halfLast": {
+     "车道沟": 1395
+    }
+   },
+   "角门西": {
+    "first": 327,
+    "last": 1393,
+    "lastAny": 1393,
+    "halfLast": {
+     "车道沟": 1393
+    }
+   },
+   "草桥": {
+    "first": 324,
+    "last": 1390,
+    "lastAny": 1390,
+    "halfLast": {
+     "车道沟": 1390
+    }
+   },
+   "纪家庙": {
+    "first": 322,
+    "last": 1387,
+    "lastAny": 1387,
+    "halfLast": {
+     "车道沟": 1387
+    }
+   },
+   "首经贸": {
+    "first": 319,
+    "last": 1384,
+    "lastAny": 1384,
+    "halfLast": {
+     "车道沟": 1384
+    }
+   },
+   "丰台": {
+    "first": 316,
+    "last": 1381,
+    "lastAny": 1381,
+    "halfLast": {
+     "车道沟": 1381
+    }
+   },
+   "泥洼": {
+    "first": 314,
+    "last": 1379,
+    "lastAny": 1379,
+    "halfLast": {
+     "车道沟": 1379
+    }
+   },
+   "西局": {
+    "first": 312,
+    "last": 1377,
+    "lastAny": 1377,
+    "halfLast": {
+     "车道沟": 1377
+    }
+   },
+   "六里桥": {
+    "first": 309,
+    "last": 1374,
+    "lastAny": 1374,
+    "halfLast": {
+     "车道沟": 1374
+    }
+   },
+   "莲花桥": {
+    "first": 306,
+    "last": 1371,
+    "lastAny": 1371,
+    "halfLast": {
+     "车道沟": 1371
+    }
+   },
+   "公主坟": {
+    "first": 303,
+    "last": 1368,
+    "lastAny": 1368,
+    "halfLast": {
+     "车道沟": 1368
+    }
+   },
+   "西钓鱼台": {
+    "first": 300,
+    "last": 1365,
+    "lastAny": 1365,
+    "halfLast": {
+     "车道沟": 1365
+    }
+   },
+   "慈寿寺": {
+    "first": 298,
+    "last": 1363,
+    "lastAny": 1363,
+    "halfLast": {
+     "车道沟": 1363
+    }
+   },
+   "车道沟": {
+    "first": 296,
+    "last": 1361,
+    "lastAny": 1361,
+    "halfLast": {}
+   },
+   "长春桥": {
+    "first": 293,
+    "last": 1464,
+    "lastAny": 1464,
+    "halfLast": {
+     "车道沟": 1464
+    }
+   },
+   "火器营": {
+    "first": 291,
+    "last": 1462,
+    "lastAny": 1462,
+    "halfLast": {
+     "车道沟": 1462
+    }
+   }
+  }
+ },
+ "13": {
+  "forward": {
+   "西直门": {
+    "first": 334,
+    "last": 1361,
+    "lastAny": 1434,
+    "halfLast": {
+     "霍营": 1434
+    }
+   },
+   "大钟寺": {
+    "first": 338,
+    "last": 1365,
+    "lastAny": 1438,
+    "halfLast": {
+     "霍营": 1438
+    }
+   },
+   "知春路": {
+    "first": 341,
+    "last": 1368,
+    "lastAny": 1441,
+    "halfLast": {
+     "霍营": 1441
+    }
+   },
+   "五道口": {
+    "first": 344,
+    "last": 1371,
+    "lastAny": 1444,
+    "halfLast": {
+     "霍营": 1444
+    }
+   },
+   "上地": {
+    "first": 349,
+    "last": 1376,
+    "lastAny": 1449,
+    "halfLast": {
+     "霍营": 1449
+    }
+   },
+   "清河": {
+    "first": 352,
+    "last": 1379,
+    "lastAny": 1452,
+    "halfLast": {
+     "霍营": 1452
+    }
+   },
+   "西二旗": {
+    "first": 354,
+    "last": 1381,
+    "lastAny": 1454,
+    "halfLast": {
+     "霍营": 1454
+    }
+   },
+   "龙泽": {
+    "first": 359,
+    "last": 1386,
+    "lastAny": 1459,
+    "halfLast": {
+     "霍营": 1459
+    }
+   },
+   "回龙观": {
+    "first": 362,
+    "last": 1389,
+    "lastAny": 1462,
+    "halfLast": {
+     "霍营": 1462
+    }
+   },
+   "霍营": {
+    "first": 299,
+    "last": 1392,
+    "lastAny": 1392,
+    "halfLast": {}
+   },
+   "立水桥": {
+    "first": 304,
+    "last": 1397,
+    "lastAny": 1397,
+    "halfLast": {}
+   },
+   "北苑": {
+    "first": 308,
+    "last": 1401,
+    "lastAny": 1401,
+    "halfLast": {}
+   },
+   "望京西": {
+    "first": 315,
+    "last": 1408,
+    "lastAny": 1408,
+    "halfLast": {}
+   },
+   "芍药居": {
+    "first": 318,
+    "last": 1411,
+    "lastAny": 1411,
+    "halfLast": {}
+   },
+   "光熙门": {
+    "first": 321,
+    "last": 1414,
+    "lastAny": 1414,
+    "halfLast": {}
+   },
+   "柳芳": {
+    "first": 323,
+    "last": 1416,
+    "lastAny": 1416,
+    "halfLast": {}
+   }
+  },
+  "backward": {
+   "西直门": {
+    "first": null,
+    "last": null,
+    "lastAny": null,
+    "halfLast": {}
+   },
+   "大钟寺": {
+    "first": 326,
+    "last": 1423,
+    "lastAny": 1423,
+    "halfLast": {}
+   },
+   "知春路": {
+    "first": 324,
+    "last": 1420,
+    "lastAny": 1420,
+    "halfLast": {}
+   },
+   "五道口": {
+    "first": 321,
+    "last": 1417,
+    "lastAny": 1417,
+    "halfLast": {}
+   },
+   "上地": {
+    "first": 315,
+    "last": 1411,
+    "lastAny": 1411,
+    "halfLast": {}
+   },
+   "清河": {
+    "first": 313,
+    "last": 1409,
+    "lastAny": 1409,
+    "halfLast": {}
+   },
+   "西二旗": {
+    "first": 310,
+    "last": 1406,
+    "lastAny": 1406,
+    "halfLast": {}
+   },
+   "龙泽": {
+    "first": 305,
+    "last": 1401,
+    "lastAny": 1401,
+    "halfLast": {}
+   },
+   "回龙观": {
+    "first": 302,
+    "last": 1398,
+    "lastAny": 1398,
+    "halfLast": {}
+   },
+   "霍营": {
+    "first": 297,
+    "last": 1395,
+    "lastAny": 1450,
+    "halfLast": {
+     "回龙观": 1450
+    }
+   },
+   "立水桥": {
+    "first": 355,
+    "last": 1390,
+    "lastAny": 1445,
+    "halfLast": {
+     "回龙观": 1445
+    }
+   },
+   "北苑": {
+    "first": 352,
+    "last": 1387,
+    "lastAny": 1442,
+    "halfLast": {
+     "回龙观": 1442
+    }
+   },
+   "望京西": {
+    "first": 344,
+    "last": 1379,
+    "lastAny": 1434,
+    "halfLast": {
+     "回龙观": 1434
+    }
+   },
+   "芍药居": {
+    "first": 341,
+    "last": 1376,
+    "lastAny": 1431,
+    "halfLast": {
+     "回龙观": 1431
+    }
+   },
+   "光熙门": {
+    "first": 339,
+    "last": 1374,
+    "lastAny": 1429,
+    "halfLast": {
+     "回龙观": 1429
+    }
+   },
+   "柳芳": {
+    "first": 337,
+    "last": 1372,
+    "lastAny": 1427,
+    "halfLast": {
+     "回龙观": 1427
+    }
+   },
+   "东直门": {
+    "first": 334,
+    "last": 1369,
+    "lastAny": 1424,
+    "halfLast": {
+     "回龙观": 1424
+    }
+   }
+  }
+ },
+ "16": {
+  "forward": {
+   "北安河": {
+    "first": 313,
+    "last": 1354,
+    "lastAny": 1354,
+    "halfLast": {}
+   },
+   "温阳路": {
+    "first": 315,
+    "last": 1356,
+    "lastAny": 1356,
+    "halfLast": {}
+   },
+   "稻香湖路": {
+    "first": 319,
+    "last": 1360,
+    "lastAny": 1360,
+    "halfLast": {}
+   },
+   "屯佃": {
+    "first": 322,
+    "last": 1363,
+    "lastAny": 1363,
+    "halfLast": {}
+   },
+   "永丰": {
+    "first": 325,
+    "last": 1366,
+    "lastAny": 1366,
+    "halfLast": {}
+   },
+   "永丰南": {
+    "first": 328,
+    "last": 1369,
+    "lastAny": 1369,
+    "halfLast": {}
+   },
+   "西北旺": {
+    "first": 331,
+    "last": 1372,
+    "lastAny": 1372,
+    "halfLast": {}
+   },
+   "马连洼": {
+    "first": 334,
+    "last": 1375,
+    "lastAny": 1375,
+    "halfLast": {}
+   },
+   "农大南路": {
+    "first": 337,
+    "last": 1378,
+    "lastAny": 1378,
+    "halfLast": {}
+   },
+   "西苑": {
+    "first": 341,
+    "last": 1382,
+    "lastAny": 1382,
+    "halfLast": {}
+   },
+   "万泉河桥": {
+    "first": 344,
+    "last": 1385,
+    "lastAny": 1385,
+    "halfLast": {}
+   },
+   "苏州街": {
+    "first": 348,
+    "last": 1389,
+    "lastAny": 1389,
+    "halfLast": {}
+   },
+   "苏州桥": {
+    "first": 351,
+    "last": 1392,
+    "lastAny": 1392,
+    "halfLast": {}
+   },
+   "万寿寺": {
+    "first": 354,
+    "last": 1395,
+    "lastAny": 1395,
+    "halfLast": {}
+   },
+   "国家图书馆": {
+    "first": 356,
+    "last": 1397,
+    "lastAny": 1397,
+    "halfLast": {}
+   },
+   "二里沟": {
+    "first": 360,
+    "last": 1401,
+    "lastAny": 1401,
+    "halfLast": {}
+   },
+   "甘家口": {
+    "first": 362,
+    "last": 1403,
+    "lastAny": 1403,
+    "halfLast": {}
+   },
+   "玉渊潭东门": {
+    "first": 365,
+    "last": 1406,
+    "lastAny": 1406,
+    "halfLast": {}
+   },
+   "木樨地": {
+    "first": 367,
+    "last": 1408,
+    "lastAny": 1408,
+    "halfLast": {}
+   },
+   "达官营": {
+    "first": 370,
+    "last": 1411,
+    "lastAny": 1411,
+    "halfLast": {}
+   },
+   "红莲南路": {
+    "first": 373,
+    "last": 1414,
+    "lastAny": 1414,
+    "halfLast": {}
+   },
+   "丽泽商务区": {
+    "first": 375,
+    "last": 1416,
+    "lastAny": 1416,
+    "halfLast": {}
+   },
+   "东管头南": {
+    "first": 378,
+    "last": 1419,
+    "lastAny": 1419,
+    "halfLast": {}
+   },
+   "丰台": {
+    "first": 381,
+    "last": 1422,
+    "lastAny": 1422,
+    "halfLast": {}
+   },
+   "丰台南路": {
+    "first": 384,
+    "last": 1425,
+    "lastAny": 1425,
+    "halfLast": {}
+   },
+   "富丰桥": {
+    "first": 387,
+    "last": 1428,
+    "lastAny": 1428,
+    "halfLast": {}
+   },
+   "看丹": {
+    "first": 389,
+    "last": 1430,
+    "lastAny": 1430,
+    "halfLast": {}
+   },
+   "榆树庄": {
+    "first": 392,
+    "last": 1433,
+    "lastAny": 1433,
+    "halfLast": {}
+   },
+   "洪泰庄": {
+    "first": 395,
+    "last": 1436,
+    "lastAny": 1436,
+    "halfLast": {}
+   }
+  },
+  "backward": {
+   "北安河": {
+    "first": null,
+    "last": null,
+    "lastAny": null,
+    "halfLast": {}
+   },
+   "温阳路": {
+    "first": 381,
+    "last": 1440,
+    "lastAny": 1440,
+    "halfLast": {}
+   },
+   "稻香湖路": {
+    "first": 378,
+    "last": 1437,
+    "lastAny": 1437,
+    "halfLast": {}
+   },
+   "屯佃": {
+    "first": 374,
+    "last": 1433,
+    "lastAny": 1433,
+    "halfLast": {}
+   },
+   "永丰": {
+    "first": 371,
+    "last": 1430,
+    "lastAny": 1430,
+    "halfLast": {}
+   },
+   "永丰南": {
+    "first": 368,
+    "last": 1427,
+    "lastAny": 1427,
+    "halfLast": {}
+   },
+   "西北旺": {
+    "first": 365,
+    "last": 1424,
+    "lastAny": 1424,
+    "halfLast": {}
+   },
+   "马连洼": {
+    "first": 362,
+    "last": 1421,
+    "lastAny": 1421,
+    "halfLast": {}
+   },
+   "农大南路": {
+    "first": 359,
+    "last": 1418,
+    "lastAny": 1418,
+    "halfLast": {}
+   },
+   "西苑": {
+    "first": 355,
+    "last": 1414,
+    "lastAny": 1414,
+    "halfLast": {}
+   },
+   "万泉河桥": {
+    "first": 352,
+    "last": 1411,
+    "lastAny": 1411,
+    "halfLast": {}
+   },
+   "苏州街": {
+    "first": 349,
+    "last": 1408,
+    "lastAny": 1408,
+    "halfLast": {}
+   },
+   "苏州桥": {
+    "first": 346,
+    "last": 1405,
+    "lastAny": 1405,
+    "halfLast": {}
+   },
+   "万寿寺": {
+    "first": 343,
+    "last": 1402,
+    "lastAny": 1402,
+    "halfLast": {}
+   },
+   "国家图书馆": {
+    "first": 340,
+    "last": 1399,
+    "lastAny": 1399,
+    "halfLast": {}
+   },
+   "二里沟": {
+    "first": 336,
+    "last": 1395,
+    "lastAny": 1395,
+    "halfLast": {}
+   },
+   "甘家口": {
+    "first": 334,
+    "last": 1393,
+    "lastAny": 1393,
+    "halfLast": {}
+   },
+   "玉渊潭东门": {
+    "first": 332,
+    "last": 1391,
+    "lastAny": 1391,
+    "halfLast": {}
+   },
+   "木樨地": {
+    "first": 330,
+    "last": 1389,
+    "lastAny": 1389,
+    "halfLast": {}
+   },
+   "达官营": {
+    "first": 327,
+    "last": 1386,
+    "lastAny": 1386,
+    "halfLast": {}
+   },
+   "红莲南路": {
+    "first": 324,
+    "last": 1383,
+    "lastAny": 1383,
+    "halfLast": {}
+   },
+   "丽泽商务区": {
+    "first": 321,
+    "last": 1380,
+    "lastAny": 1380,
+    "halfLast": {}
+   },
+   "东管头南": {
+    "first": 318,
+    "last": 1377,
+    "lastAny": 1377,
+    "halfLast": {}
+   },
+   "丰台": {
+    "first": 315,
+    "last": 1374,
+    "lastAny": 1374,
+    "halfLast": {}
+   },
+   "丰台南路": {
+    "first": 312,
+    "last": 1371,
+    "lastAny": 1371,
+    "halfLast": {}
+   },
+   "富丰桥": {
+    "first": 310,
+    "last": 1369,
+    "lastAny": 1369,
+    "halfLast": {}
+   },
+   "看丹": {
+    "first": 307,
+    "last": 1366,
+    "lastAny": 1366,
+    "halfLast": {}
+   },
+   "榆树庄": {
+    "first": 305,
+    "last": 1364,
+    "lastAny": 1364,
+    "halfLast": {}
+   },
+   "洪泰庄": {
+    "first": 302,
+    "last": 1361,
+    "lastAny": 1361,
+    "halfLast": {}
+   },
+   "宛平城": {
+    "first": 300,
+    "last": 1359,
+    "lastAny": 1359,
+    "halfLast": {}
+   }
+  }
+ },
+ "18": {
+  "forward": {
+   "马连洼": {
+    "first": 339,
+    "last": 1369,
+    "lastAny": 1399,
+    "halfLast": {
+     "霍营东": 1399
+    }
+   },
+   "上地软件园": {
+    "first": 343,
+    "last": 1373,
+    "lastAny": 1403,
+    "halfLast": {
+     "霍营东": 1403
+    }
+   },
+   "东北旺": {
+    "first": 345,
+    "last": 1375,
+    "lastAny": 1405,
+    "halfLast": {
+     "霍营东": 1405
+    }
+   },
+   "龙泽西": {
+    "first": 350,
+    "last": 1380,
+    "lastAny": 1410,
+    "halfLast": {
+     "霍营东": 1410
+    }
+   },
+   "回龙观西大街": {
+    "first": 353,
+    "last": 1383,
+    "lastAny": 1413,
+    "halfLast": {
+     "霍营东": 1413
+    }
+   },
+   "文华路": {
+    "first": 355,
+    "last": 1385,
+    "lastAny": 1415,
+    "halfLast": {
+     "霍营东": 1415
+    }
+   },
+   "回龙观东大街": {
+    "first": 358,
+    "last": 1388,
+    "lastAny": 1418,
+    "halfLast": {
+     "霍营东": 1418
+    }
+   },
+   "霍营东": {
+    "first": 311,
+    "last": 1391,
+    "lastAny": 1391,
+    "halfLast": {}
+   },
+   "天通苑": {
+    "first": 316,
+    "last": 1396,
+    "lastAny": 1396,
+    "halfLast": {}
+   },
+   "太平庄": {
+    "first": 319,
+    "last": 1399,
+    "lastAny": 1399,
+    "halfLast": {}
+   }
+  },
+  "backward": {
+   "马连洼": {
+    "first": null,
+    "last": null,
+    "lastAny": null,
+    "halfLast": {}
+   },
+   "上地软件园": {
+    "first": 328,
+    "last": 1389,
+    "lastAny": 1389,
+    "halfLast": {}
+   },
+   "东北旺": {
+    "first": 325,
+    "last": 1386,
+    "lastAny": 1386,
+    "halfLast": {}
+   },
+   "龙泽西": {
+    "first": 320,
+    "last": 1381,
+    "lastAny": 1381,
+    "halfLast": {}
+   },
+   "回龙观西大街": {
+    "first": 317,
+    "last": 1378,
+    "lastAny": 1378,
+    "halfLast": {}
+   },
+   "文华路": {
+    "first": 315,
+    "last": 1376,
+    "lastAny": 1376,
+    "halfLast": {}
+   },
+   "回龙观东大街": {
+    "first": 311,
+    "last": 1372,
+    "lastAny": 1372,
+    "halfLast": {}
+   },
+   "霍营东": {
+    "first": 309,
+    "last": 1370,
+    "lastAny": 1370,
+    "halfLast": {}
+   },
+   "天通苑": {
+    "first": 335,
+    "last": 1365,
+    "lastAny": 1365,
+    "halfLast": {}
+   },
+   "太平庄": {
+    "first": 332,
+    "last": 1362,
+    "lastAny": 1362,
+    "halfLast": {}
+   },
+   "天通苑东": {
+    "first": 329,
+    "last": 1359,
+    "lastAny": 1359,
+    "halfLast": {}
+   }
+  }
+ }
+}
