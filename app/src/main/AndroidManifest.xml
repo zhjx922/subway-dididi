@@ -12,6 +12,8 @@
     <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
     <uses-permission android:name="android.permission.VIBRATE" />
     <uses-permission android:name="android.permission.USE_FULL_SCREEN_INTENT" />
+    <!-- 开机后重排出门 / 末班车提醒 -->
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
 
     <!-- 设置页"打开小米运动健康"需要能查到它 -->
     <queries>
@@ -39,5 +41,14 @@
         </service>
         <receiver android:name=".trip.AlertReceiver" android:exported="false" />
         <receiver android:name=".trip.WakeStopReceiver" android:exported="false" />
+        <receiver android:name=".trip.TripActionReceiver" android:exported="false" />
+        <receiver android:name=".trip.CommuteAlarmReceiver" android:exported="false" />
+        <!-- 系统广播（受保护，第三方无法伪造），需要 exported 才能收到 -->
+        <receiver android:name=".trip.CommuteBootReceiver" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+            </intent-filter>
+        </receiver>
     </application>
 </manifest>

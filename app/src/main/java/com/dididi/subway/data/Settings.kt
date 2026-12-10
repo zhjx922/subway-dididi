@@ -36,6 +36,8 @@ data class AppSettings(
     /** 上班 / 下班时段（当天分钟），"上班""下班"类型的日常路线跟随它。 */
     val amFrom: Int = 420, val amTo: Int = 600,
     val pmFrom: Int = 1020, val pmTo: Int = 1260,
+    /** 「下班」路线末班车出发前 30、15 分钟提醒。 */
+    val lastTrainAlert: Boolean = true,
 ) {
     companion object { val LEAD_OPTIONS = listOf(30, 60, 120, 180) }
 }
@@ -63,6 +65,7 @@ class SettingsStore(context: Context) {
         cityAuto = sp.getBoolean("cityAuto", true),
         amFrom = sp.getInt("amFrom", 420), amTo = sp.getInt("amTo", 600),
         pmFrom = sp.getInt("pmFrom", 1020), pmTo = sp.getInt("pmTo", 1260),
+        lastTrainAlert = sp.getBoolean("lastTrainAlert", true),
     )
 
     fun update(f: (AppSettings) -> AppSettings) {
@@ -74,7 +77,8 @@ class SettingsStore(context: Context) {
             .putBoolean("soundAlert", s.soundAlert).putString("soundStyle", s.soundStyle.name)
             .putBoolean("soundHeadsetOnly", s.soundHeadsetOnly).putBoolean("sleepMode", s.sleepMode)
             .putString("cityId", s.cityId).putBoolean("cityAuto", s.cityAuto)
-            .putInt("amFrom", s.amFrom).putInt("amTo", s.amTo).putInt("pmFrom", s.pmFrom).putInt("pmTo", s.pmTo).apply()
+            .putInt("amFrom", s.amFrom).putInt("amTo", s.amTo).putInt("pmFrom", s.pmFrom).putInt("pmTo", s.pmTo)
+            .putBoolean("lastTrainAlert", s.lastTrainAlert).apply()
         _state.value = s
     }
 }

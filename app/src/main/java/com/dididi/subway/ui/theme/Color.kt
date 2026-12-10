@@ -19,6 +19,8 @@ data class DididiColors(
     val onAccent: Color,
     val danger: Color,
     val dangerSoft: Color,
+    val warn: Color,          // 提醒但不紧急（如「要快走」）
+    val warnSoft: Color,
     val chip: Color,
 )
 
@@ -33,6 +35,8 @@ val LightColors = DididiColors(
     onAccent = Color.White,
     danger = Color(0xFFDC2626),
     dangerSoft = Color(0x1ADC2626),
+    warn = Color(0xFFB45309),
+    warnSoft = Color(0x26F59E0B),
     chip = Color(0xFFF0F1F4),
 )
 
@@ -47,6 +51,8 @@ val DarkColors = DididiColors(
     onAccent = Color(0xFF14161A),
     danger = Color(0xFFF87171),
     dangerSoft = Color(0x26F87171),
+    warn = Color(0xFFFBBF24),
+    warnSoft = Color(0x26FBBF24),
     chip = Color(0xFF26282D),
 )
 

@@ -7,9 +7,31 @@ import com.dididi.subway.domain.eta.ScheduleEngine
 import com.dididi.subway.domain.eta.ServiceClock
 import com.dididi.subway.domain.route.RoutePlanner
 import com.dididi.subway.trip.TripStore
+import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.launch
 
 /** 手动依赖注入：项目体量不大，不引入 Hilt。 */
 class App : Application() {
+    /** 进程级协程：跟随路线/设置变化重排出门、末班车提醒和桌面快捷方式。 */
+    private val appScope = kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.SupervisorJob() + kotlinx.coroutines.Dispatchers.Default)
+
+    override fun onCreate() {
+        super.onCreate()
+        appScope.launch {
+            // 只关心会影响提醒和快捷方式的设置
+            val keys = settings.state.map { listOf(it.amFrom, it.amTo, it.pmFrom, it.pmTo, it.lastTrainAlert, it.cityId) }.distinctUntilChanged()
+            combine(db.commuteDao().everything(), keys) { routes, _ -> routes }.collectLatest { routes ->
+                runCatching { com.dididi.subway.trip.CommuteAlarms.refresh(this@App, routes, settings.value) }
+                    .onFailure { android.util.Log.w("CommuteAlarms", "refresh", it) }
+            }
+        }
+        appScope.launch { trips.trip.filterNotNull().collect { com.dididi.subway.trip.CommuteAlarms.recordTrip(this@App, it) } }
+    }
+
     val repo by lazy { TimetableRepository(this) }
     /** 当前城市 id。 */
     val cityId get() = settings.value.cityId

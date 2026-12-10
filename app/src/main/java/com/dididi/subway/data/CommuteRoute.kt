@@ -29,6 +29,8 @@ data class CommuteRoute(
     @androidx.room.ColumnInfo(defaultValue = "beijing") val city: String = "beijing",
     /** am = 上班、pm = 下班：时段跟随设置；custom：用自己的 activeFrom/activeTo。 */
     @androidx.room.ColumnInfo(defaultValue = "custom") val kind: String = KIND_CUSTOM,
+    /** 从家/公司走到起点站要几分钟；> 0 时上班/下班时段开始提醒几点出门。 */
+    @androidx.room.ColumnInfo(defaultValue = "0") val walkMinutes: Int = 0,
 ) {
     /** 实际生效时段（当天分钟）。 */
     fun window(s: AppSettings): Pair<Int, Int> = when (kind) {
@@ -37,15 +39,29 @@ data class CommuteRoute(
         else -> activeFrom to activeTo
     }
 
-    fun isActiveAt(dayOfWeek: java.time.DayOfWeek, minuteOfDay: Int, s: AppSettings): Boolean {
+    /**
+     * 是否在生效时段。dayType 是当天按节假日日历算出的类型：
+     * 上班/下班路线、"工作日""周末"路线按它判断（调休上班的周六算工作日、法定假日算休息日）；
+     * 自选星期的路线仍按星期几。
+     */
+    fun isActiveAt(dayOfWeek: java.time.DayOfWeek, dayType: DayType, minuteOfDay: Int, s: AppSettings): Boolean {
         val (f, t) = window(s)
-        return activeDays and (1 shl (dayOfWeek.value - 1)) != 0 && minuteOfDay in f until t
+        return activeOn(dayOfWeek, dayType) && minuteOfDay in f until t
+    }
+
+    /** 这一天是否用这条路线（不看时段）。 */
+    fun activeOn(dayOfWeek: java.time.DayOfWeek, dayType: DayType): Boolean = when {
+        kind == KIND_AM || kind == KIND_PM || activeDays == WEEKDAYS -> dayType == DayType.WEEKDAY
+        activeDays == WEEKENDS -> dayType == DayType.WEEKEND
+        else -> activeDays and (1 shl (dayOfWeek.value - 1)) != 0
     }
 
     companion object {
         const val KIND_AM = "am"
         const val KIND_PM = "pm"
         const val KIND_CUSTOM = "custom"
+        const val WEEKDAYS = 0b0011111
+        const val WEEKENDS = 0b1100000
     }
 }
 
@@ -54,11 +70,21 @@ interface CommuteDao {
     @Query("SELECT * FROM commute_route WHERE city = :city ORDER BY activeFrom")
     fun all(city: String): Flow<List<CommuteRoute>>
 
+    /** 所有城市的路线：出门/末班车提醒、桌面快捷方式用。 */
+    @Query("SELECT * FROM commute_route ORDER BY activeFrom")
+    fun everything(): Flow<List<CommuteRoute>>
+
+    @Query("SELECT * FROM commute_route ORDER BY activeFrom")
+    suspend fun list(): List<CommuteRoute>
+
+    @Query("SELECT * FROM commute_route WHERE id = :id")
+    suspend fun byId(id: Long): CommuteRoute?
+
     @Upsert suspend fun upsert(r: CommuteRoute): Long
     @Delete suspend fun delete(r: CommuteRoute)
 }
 
-@Database(entities = [CommuteRoute::class], version = 3, exportSchema = false)
+@Database(entities = [CommuteRoute::class], version = 4, exportSchema = false)
 abstract class AppDatabase : RoomDatabase() {
     abstract fun commuteDao(): CommuteDao
 
@@ -79,7 +105,14 @@ abstract class AppDatabase : RoomDatabase() {
             }
         }
 
+        /** v4：出门提醒的步行时间。 */
+        val MIGRATION_3_4 = object : androidx.room.migration.Migration(3, 4) {
+            override fun migrate(db: androidx.sqlite.db.SupportSQLiteDatabase) {
+                db.execSQL("ALTER TABLE commute_route ADD COLUMN walkMinutes INTEGER NOT NULL DEFAULT 0")
+            }
+        }
+
         fun create(context: Context) = Room.databaseBuilder(context, AppDatabase::class.java, "dididi.db")
-            .addMigrations(MIGRATION_1_2, MIGRATION_2_3).build()
+            .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4).build()
     }
 }

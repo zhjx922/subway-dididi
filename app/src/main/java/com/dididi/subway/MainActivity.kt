@@ -11,6 +11,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import kotlinx.coroutines.launch
+import androidx.lifecycle.lifecycleScope
 import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.ui.unit.dp
@@ -56,8 +57,33 @@ class MainActivity : ComponentActivity() {
     private val debugFix = kotlinx.coroutines.flow.MutableStateFlow<Pair<com.dididi.subway.trip.Fix, com.dididi.subway.trip.Fix?>?>(null)
 
     override fun onNewIntent(intent: android.content.Intent) {
-        super.onNewIntent(intent); handleDebugIntent(intent)
+        super.onNewIntent(intent); handleRouteIntent(intent); handleDebugIntent(intent)
     }
+
+    /**
+     * 桌面快捷方式 / 出门、末班车提醒：开始这条日常路线。人还没到站，从「现在 + 步行时间」之后的车找起。
+     * 已经在去同一终点的行程里就只打开行程页。
+     */
+    private fun handleRouteIntent(i: android.content.Intent?) {
+        if (i?.action != com.dididi.subway.trip.CommuteAlarms.ACTION_START_ROUTE) return
+        if (i.flags and android.content.Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY != 0) return
+        val id = i.getLongExtra(com.dididi.subway.trip.CommuteAlarms.EXTRA_ROUTE_ID, -1)
+        lifecycleScope.launch {
+            val r = app.db.commuteDao().byId(id)
+            if (r == null) { toast("这条路线已删除"); return@launch }
+            com.dididi.subway.trip.CommuteAlarms.cancelNotifications(this@MainActivity, r)
+            val cur = app.trips.trip.value
+            if (cur != null && cur.city == r.city && cur.destination == r.toStation) { openTrip.value++; return@launch }
+            if (r.city != app.cityId) app.switchCity(r.city)
+            if (com.dididi.subway.trip.TripStarter.startRoute(this@MainActivity, r.fromStation, r.toStation, walkMinutes = r.walkMinutes)) openTrip.value++
+            else toast("当前时段没有可用车次")
+        }
+    }
+
+    /** 每次 +1 就切到行程页（已有行程时 trip 从非空到非空，单靠 trip 变化切不过去）。 */
+    private val openTrip = kotlinx.coroutines.flow.MutableStateFlow(0)
+
+    private fun toast(msg: String) = android.widget.Toast.makeText(this, msg, android.widget.Toast.LENGTH_SHORT).show()
 
     /** 仅 debug 包：adb shell am start -n com.dididi.subway/.MainActivity --es line 13 --es station shangdi --ez forward true --ez boarded true */
     private fun handleDebugIntent(i: android.content.Intent?) {
@@ -71,6 +97,14 @@ class MainActivity : ComponentActivity() {
             val fix = com.dididi.subway.trip.Fix(i.getFloatExtra("lat", 0f).toDouble(), i.getFloatExtra("lng", 0f).toDouble(), 50f, nowMs)
             val prev = if (i.hasExtra("lat0")) com.dididi.subway.trip.Fix(i.getFloatExtra("lat0", 0f).toDouble(), i.getFloatExtra("lng0", 0f).toDouble(), 50f, nowMs - 60_000) else null
             debugFix.value = fix to prev
+            return
+        }
+        // 立即按真实逻辑发一次出门/末班车提醒：--el commuteFire 5 --es type leave|last [--ei walk 8]
+        if (i.hasExtra("commuteFire")) {
+            lifecycleScope.launch {
+                val r = app.db.commuteDao().byId(i.getLongExtra("commuteFire", -1)) ?: return@launch
+                com.dididi.subway.trip.CommuteAlarms.fire(this@MainActivity, r.copy(walkMinutes = i.getIntExtra("walk", r.walkMinutes)), i.getStringExtra("type"))
+            }
             return
         }
         if (i.hasExtra("wakeIn")) { com.dididi.subway.trip.TripService.debugAlert(this, i.getIntExtra("wakeIn", 10) * 1000L, wake = true); return }
@@ -88,12 +122,15 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+        if (savedInstanceState == null) handleRouteIntent(intent)
         handleDebugIntent(intent)
         setContent {
             DididiTheme {
                 var tab by rememberSaveable { mutableIntStateOf(0) }
                 val trip by app.trips.trip.collectAsState()
                 LaunchedEffect(trip != null) { if (trip != null) tab = 1 }
+                val openTripTick by openTrip.collectAsState()
+                LaunchedEffect(openTripTick) { if (openTripTick > 0) tab = 1 }
                 LaunchedEffect(Unit) { app.repo.checkForUpdate() }
                 val c = D.colors
                 val snackbar = remember { SnackbarHostState() }

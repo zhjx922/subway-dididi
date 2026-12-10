@@ -41,6 +41,10 @@ import com.dididi.subway.data.CommuteRoute
 import com.dididi.subway.data.Station
 import com.dididi.subway.domain.eta.Departure
 import com.dididi.subway.trip.TripStarter
+import com.dididi.subway.domain.commute.Advice
+import com.dididi.subway.domain.commute.CatchAdvice
+import com.dididi.subway.domain.commute.Pace
+import com.dididi.subway.domain.commute.Reach
 import com.dididi.subway.ui.common.Locator
 import com.dididi.subway.ui.common.formatClock
 import com.dididi.subway.ui.common.formatCountdown
@@ -59,6 +63,8 @@ fun NearbyScreen(modifier: Modifier, onCitySwitched: (from: String) -> Unit = {}
     val debugLoc by app.debugLocation.collectAsStateWithLifecycle()
     val scope = rememberCoroutineScope()
     var nearby by remember { mutableStateOf<List<Pair<Station, Float>>>(emptyList()) }
+    /** 最近一次定位（置顶路线用它估算走到起点站要多久）。 */
+    var here by remember { mutableStateOf<Pair<Double, Double>?>(null) }
     var status by remember { mutableStateOf("正在定位…") }
     var now by remember { mutableStateOf(LocalDateTime.now()) }
     var showSettings by remember { mutableStateOf(false) }
@@ -71,6 +77,7 @@ fun NearbyScreen(modifier: Modifier, onCitySwitched: (from: String) -> Unit = {}
             ?: run { status = "定位失败，请检查定位开关"; return@launch }
         // 定位到了别的城市：自动切换（可在提示里改回）
         app.autoSwitchCity(lat, lng)?.let(onCitySwitched)
+        here = lat to lng
         val cur = app.timetable
         nearby = cur.stations.map { it to Locator.distanceMeters(lat, lng, it) }.sortedBy { it.second }.take(3)
         status = if (nearby.firstOrNull()?.second?.let { it > 30_000 } == true) "附近 30 公里内没有${cur.city.name}的车站" else ""
@@ -101,12 +108,15 @@ fun NearbyScreen(modifier: Modifier, onCitySwitched: (from: String) -> Unit = {}
     val st = app.clock.serviceTime(now)
     val day = app.clock.dayType(st.date)
     val engine = remember(city) { app.engine(city) }
-    val pinned = routes.filter { it.isActiveNow(now, app.settings.value) }
-    // 生效中的日常路线：统一规划一次，置顶卡片和方向高亮共用
-    val plans = remember(pinned.map { it.id }, st.minutes.toInt()) {
-        pinned.associateWith { app.planner(it.city).plan(it.fromStation, it.toStation, st.minutes, day, st.date) }
+    val pinned = routes.filter { it.isActiveNow(now, app.settings.value, app.clock) }
+    // 生效中的日常路线：每 15 秒算一次赶车建议（能赶上哪班、要不要跑），置顶卡片和方向高亮共用
+    val advices = remember(pinned.map { it.id to it.walkMinutes }, (st.minutes * 4).toInt(), here) {
+        pinned.associateWith { r ->
+            val dist = here?.let { (lat, lng) -> app.timetable(r.city).stationById[r.fromStation]?.let { Locator.distanceMeters(lat, lng, it) } }
+            CatchAdvice.advise(app.planner(r.city), r.fromStation, r.toStation, st.minutes, day, st.date, CatchAdvice.reach(dist, r.walkMinutes))
+        }
     }
-    val hints = remember(plans) { routeHints(plans) }
+    val hints = remember(advices) { routeHints(advices.mapValues { it.value?.catchable }) }
     val tomorrowDay = app.clock.dayType(st.date.plusDays(1))
 
     LazyColumn(
@@ -137,7 +147,7 @@ fun NearbyScreen(modifier: Modifier, onCitySwitched: (from: String) -> Unit = {}
             if (status.isNotEmpty()) Text(status, style = DType.body, color = D.colors.textSecondary, modifier = Modifier.padding(start = 4.dp, top = 8.dp))
         }
         item(key = "notify") { NotifyGuideCard() }
-        itemsIndexed(pinned, key = { _, r -> "r${r.id}" }) { i, r -> PinnedRoute(r, plans[r], Modifier.staggerIn(i)) }
+        itemsIndexed(pinned, key = { _, r -> "r${r.id}" }) { i, r -> PinnedRoute(r, advices[r], st.minutes, Modifier.staggerIn(i)) }
         itemsIndexed(nearby, key = { _, p -> p.first.id }) { i, (s, dist) ->
             StationCard(
                 s, dist,
@@ -168,27 +178,81 @@ private fun routeHints(plans: Map<CommuteRoute, com.dididi.subway.domain.route.R
 
 private data class Board(val line: Line, val direction: Direction, val deps: List<Departure>, val interval: com.dididi.subway.domain.eta.IntervalInfo? = null)
 
+/**
+ * 置顶日常路线：大号倒计时 + 要不要跑。赶不上最近一班时，主显示改成能赶上的那班。
+ * now 每秒刷新，节奏标签随倒计时实时变化。
+ */
 @Composable
-private fun PinnedRoute(r: CommuteRoute, plan: com.dididi.subway.domain.route.RoutePlan?, modifier: Modifier) {
+private fun PinnedRoute(r: CommuteRoute, advice: Advice?, now: Double, modifier: Modifier) {
     val ctx = LocalContext.current
     val app = ctx.app
     val tt = app.timetable(r.city)
+    fun name(id: String) = tt.stationById[id]?.name ?: id
+    val plan = advice?.catchable
+    val pace = advice?.paceAt(now)
     DCard(modifier) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
                 Text(r.name, style = DType.caption, color = D.colors.textSecondary)
-                Text("${tt.stationById[r.fromStation]?.name} → ${tt.stationById[r.toStation]?.name}", style = DType.station, color = D.colors.text)
-                Spacer(Modifier.height(6.dp))
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                    plan?.legs?.forEach { LineBadge(it.line) }
-                    plan?.let { Text("  ${formatClock(it.departMinutes)} 发车 · 约 ${(it.arriveMinutes - it.departMinutes).toInt()} 分钟" + (if (it.estimated) " · 含估算" else ""), style = DType.caption, color = D.colors.textSecondary) }
-                }
+                Text("${name(r.fromStation)} → ${name(r.toStation)}", style = DType.station, color = D.colors.text)
             }
             DButton("出发", haptic = true, onClick = {
-                if (!TripStarter.startRoute(ctx, r.fromStation, r.toStation))
-                    Toast.makeText(ctx, "当前时段没有可用车次", Toast.LENGTH_SHORT).show()
+                val ok = plan?.let { TripStarter.startPlanned(ctx, it, r.city) } ?: TripStarter.startRoute(ctx, r.fromStation, r.toStation)
+                if (!ok) Toast.makeText(ctx, "当前时段没有可用车次", Toast.LENGTH_SHORT).show()
             })
         }
+        if (plan == null) {
+            Spacer(Modifier.height(6.dp))
+            Text("当前时段没有可用车次", style = DType.body, color = D.colors.textSecondary)
+            return@DCard
+        }
+        Spacer(Modifier.height(8.dp))
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            // 要跑时整个倒计时变红；平时只有最后一分钟变红（Countdown 自带）
+            if (pace == Pace.RUN) Countdown(plan.departMinutes - now, urgentColor = D.colors.danger, forceUrgent = true)
+            else Countdown(plan.departMinutes - now)
+            if (pace != null) { Spacer(Modifier.width(10.dp)); PaceTag(pace) }
+        }
+        Spacer(Modifier.height(4.dp))
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+            plan.legs.forEach { LineBadge(it.line) }
+            Text(
+                "  ${if (plan.estimated) "约 " else ""}${formatClock(plan.departMinutes)} 发车 · 约 ${(plan.arriveMinutes - plan.departMinutes).toInt()} 分钟到" +
+                    (plan.legs.first().interval?.takeIf { plan.estimated }?.let { " · ${it}一班" } ?: ""),
+                style = DType.caption, color = D.colors.textSecondary,
+            )
+        }
+        reachText(advice.reach, name(r.fromStation))?.let {
+            Spacer(Modifier.height(2.dp))
+            Text(it, style = DType.caption, color = D.colors.textSecondary)
+        }
+        val extra = listOfNotNull(
+            advice.next?.let { (if (advice.nextByWalking) "走过去就坐 " else "下一班 ") + formatClock(it.departMinutes) },
+            advice.missed?.let { "${formatClock(it.departMinutes)} 那班已赶不上" },
+        )
+        if (extra.isNotEmpty()) {
+            Spacer(Modifier.height(2.dp))
+            Text(extra.joinToString(" · "), style = DType.caption, color = D.colors.textTertiary)
+        }
+    }
+}
+
+@Composable
+private fun PaceTag(p: Pace) = when (p) {
+    Pace.RELAXED -> Pill("从容")
+    Pace.BRISK -> Pill("要快走", fg = D.colors.warn, bg = D.colors.warnSoft)
+    Pace.RUN -> Pill("要跑", fg = D.colors.danger, bg = D.colors.dangerSoft)
+}
+
+/** 「距回龙观 380 米 · 步行约 6 分钟」；在站内、或按路线步行时间估算时相应说明。 */
+private fun reachText(reach: Reach?, station: String): String? {
+    reach ?: return null
+    val d = reach.distanceM
+    return when {
+        d != null && d <= CatchAdvice.IN_STATION_M -> "已在${station}附近"
+        d != null && d <= CatchAdvice.MAX_RELIABLE_M ->
+            "距$station ${if (d < 1000) "${d.toInt()} 米" else "%.1f 公里".format(d / 1000)} · 步行约 ${kotlin.math.ceil(reach.walk).toInt()} 分钟"
+        else -> "按出门提醒的步行 ${reach.walk.toInt()} 分钟估算"
     }
 }
 

@@ -122,10 +122,25 @@ fun TripScreen(modifier: Modifier) {
             Modifier.align(Alignment.BottomCenter).fillMaxWidth().background(D.colors.bg).padding(horizontal = 16.dp, vertical = 12.dp),
             horizontalArrangement = Arrangement.spacedBy(10.dp),
         ) {
-            if (phase is TripPhase.Waiting) DButton("已上车", haptic = true, color = phase.leg.line.composeColor(), modifier = Modifier.weight(1f),
-                onClick = { app.trips.update { TripLogic.boardNow(it, phase.legIndex, nowMin) }; toast("开始计时，祝一路顺利") })
-            DButton("改目的地", kind = BtnKind.Secondary, modifier = Modifier.weight(1f), onClick = { picking = true })
-            DButton("结束", kind = BtnKind.Secondary, onClick = { confirmEnd = true })
+            val missable = TripLogic.missableLeg(t, phase)
+            fun nextTrain() {
+                if (TripStarter.nextTrain(ctx)) {
+                    val p = app.trips.trip.value?.let { TripLogic.phase(it, nowMin) }
+                    toast((p as? TripPhase.Waiting)?.let { "改坐下一班 · ${formatClock(it.leg.departMinutes)} 发车" } ?: "已改坐下一班")
+                } else toast("已经没有后续班次了")
+            }
+            if (phase is TripPhase.Waiting) {
+                DButton("已上车", haptic = true, color = phase.leg.line.composeColor(), modifier = Modifier.weight(1f),
+                    onClick = { app.trips.update { TripLogic.boardNow(it, phase.legIndex, nowMin) }; toast("开始计时，祝一路顺利") })
+                DButton("下一班", kind = BtnKind.Secondary, haptic = true, onClick = { nextTrain() })
+            } else if (missable != null) {
+                DButton("没赶上", kind = BtnKind.Secondary, haptic = true, modifier = Modifier.weight(1f), onClick = { nextTrain() })
+            }
+            DButton(if (phase is TripPhase.Waiting) "改终点" else "改目的地", kind = BtnKind.Secondary,
+                modifier = if (phase is TripPhase.Waiting) Modifier else Modifier.weight(1f), onClick = { picking = true })
+            // 按钮多时"结束"用图标，省出宽度
+            Box(Modifier.size(44.dp).clip(RoundedCornerShape(14.dp)).background(D.colors.chip).pressable { confirmEnd = true },
+                contentAlignment = Alignment.Center) { Icon(Icons.Default.Close, "结束行程", tint = D.colors.text) }
         }
         SnackbarHost(snack, Modifier.align(Alignment.BottomCenter).padding(bottom = 76.dp))
     }

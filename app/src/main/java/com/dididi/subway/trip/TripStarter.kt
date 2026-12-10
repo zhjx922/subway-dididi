@@ -22,10 +22,11 @@ object TripStarter {
         return start(ctx, listOf(Leg(line, forward, station, to)), boarded)
     }
 
-    fun start(ctx: Context, legs: List<Leg>, boardedNow: Boolean = false): Boolean {
+    /** walkMinutes：还要走多久才到起点站，从那之后的车开始找。 */
+    fun start(ctx: Context, legs: List<Leg>, boardedNow: Boolean = false, walkMinutes: Int = 0): Boolean {
         val a = ctx.app
         val st = a.clock.serviceTime(LocalDateTime.now())
-        val plan = a.planner.schedule(legs, st.minutes, a.clock.dayType(st.date), st.date) ?: return false
+        val plan = a.planner.schedule(legs, st.minutes + walkMinutes, a.clock.dayType(st.date), st.date) ?: return false
         var trip = Trip(st.date, plan.legs, day = a.clock.dayType(st.date), city = a.cityId)
         if (boardedNow) trip = TripLogic.boardNow(trip, 0, st.minutes)
         a.trips.set(trip)
@@ -44,12 +45,32 @@ object TripStarter {
         return true
     }
 
-    /** 从起点规划到终点并开始。 */
-    fun startRoute(ctx: Context, from: String, to: String, boardedNow: Boolean = false): Boolean {
+    /** 按已推算好的方案开始（置顶卡片上显示的那班），不再从现在重新找车。 */
+    fun startPlanned(ctx: Context, plan: com.dididi.subway.domain.route.RoutePlan, city: String): Boolean {
         val a = ctx.app
         val st = a.clock.serviceTime(LocalDateTime.now())
-        val plan = a.planner.plan(from, to, st.minutes, a.clock.dayType(st.date), st.date) ?: return false
-        return start(ctx, plan.legs.map { it.copy() }, boardedNow)
+        a.trips.set(Trip(st.date, plan.legs, day = a.clock.dayType(st.date), city = city))
+        TripService.start(ctx)
+        return true
+    }
+
+    /** 从起点规划到终点并开始。 */
+    fun startRoute(ctx: Context, from: String, to: String, boardedNow: Boolean = false, walkMinutes: Int = 0): Boolean {
+        val a = ctx.app
+        val st = a.clock.serviceTime(LocalDateTime.now())
+        val plan = a.planner.plan(from, to, st.minutes + walkMinutes, a.clock.dayType(st.date), st.date) ?: return false
+        return start(ctx, plan.legs.map { it.copy() }, boardedNow, walkMinutes)
+    }
+
+    /** 没挤上 / 等下一班：当前段及之后改坐下一班车。没有可改的段或已无后续班次时返回 false。 */
+    fun nextTrain(ctx: Context): Boolean {
+        val a = ctx.app
+        val trip = a.trips.trip.value ?: return false
+        val now = a.clock.serviceTime(LocalDateTime.now()).minutes
+        val idx = TripLogic.missableLeg(trip, TripLogic.phase(trip, now)) ?: return false
+        val next = TripLogic.nextTrain(trip, idx, now, a.planner(trip.city), a.engine(trip.city)) ?: return false
+        a.trips.set(next)
+        return true
     }
 
     /**

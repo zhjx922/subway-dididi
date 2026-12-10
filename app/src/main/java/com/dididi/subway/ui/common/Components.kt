@@ -112,9 +112,9 @@ fun Modifier.pressable(onClick: () -> Unit): Modifier {
  * 1 分钟内用强调色。
  */
 @Composable
-fun Countdown(minutesLeft: Double, style: TextStyle = DType.countdown, urgentColor: Color = D.colors.danger) {
+fun Countdown(minutesLeft: Double, style: TextStyle = DType.countdown, urgentColor: Color = D.colors.danger, forceUrgent: Boolean = false) {
     val cd = countdownParts(minutesLeft)
-    Text(cd.label, style = style, color = if (cd.urgent) urgentColor else D.colors.text, maxLines = 1)
+    Text(cd.label, style = style, color = if (cd.urgent || forceUrgent) urgentColor else D.colors.text, maxLines = 1)
 }
 
 data class CountdownParts(val label: String, val urgent: Boolean)

@@ -28,6 +28,8 @@ data class IslandContent(
     val alertIcon: Boolean = false,
     /** false：不请求灵动岛 / Live Updates，降级为普通常驻通知。 */
     val island: Boolean = true,
+    /** 通知上的操作按钮（文字, 点击意图），最多 3 个；锁屏下不用解锁也能点。 */
+    val actions: List<Pair<String, PendingIntent>> = emptyList(),
 )
 
 /**
@@ -59,6 +61,11 @@ class IslandNotifier(private val context: Context) {
             enableVibration(true); vibrationPattern = longArrayOf(0, 300, 150, 300, 150, 300)
             lockscreenVisibility = Notification.VISIBILITY_PUBLIC
         })
+        nm.createNotificationChannel(NotificationChannel(CH_COMMUTE, "出门与末班车提醒", NotificationManager.IMPORTANCE_HIGH).apply {
+            description = "地铁滴滴滴：日常路线几点出门能赶上车、下班路线末班车提醒"
+            enableVibration(true); vibrationPattern = longArrayOf(0, 300, 150, 300)
+            lockscreenVisibility = Notification.VISIBILITY_PUBLIC
+        })
         // 「普通通知」形式：默认重要性，有声音振动、锁屏可见、手表可同步，但不弹横幅
         nm.createNotificationChannel(NotificationChannel(CH_MSG, "到站消息（不弹横幅）", NotificationManager.IMPORTANCE_DEFAULT).apply {
             description = "地铁滴滴滴：提醒形式选「普通通知」时使用"
@@ -83,6 +90,7 @@ class IslandNotifier(private val context: Context) {
             .setUsesChronometer(true)
             .setVisibility(Notification.VISIBILITY_PUBLIC)
         if (Build.VERSION.SDK_INT >= 24) b.setChronometerCountDown(true)
+        c.actions.take(3).forEach { (label, pi) -> b.addAction(Notification.Action.Builder(null, label, pi).build()) }
 
         // 提醒时刻：岛上的图标换成线路色实心圆（真机验证：HyperOS 岛会保留位图颜色；setColorized 会让岛消失，不能用）
         if (c.island && c.alertIcon) b.setSmallIcon(android.graphics.drawable.Icon.createWithBitmap(alertBitmap(c.lineColor)))
@@ -142,6 +150,21 @@ class IslandNotifier(private val context: Context) {
     }
 
     fun cancelWake() = nm.cancel(WAKE_ID)
+
+    /** 出门 / 末班车提醒：可清除；contentIntent 一般就是开始这条路线，另带一个「出发」按钮。 */
+    fun commute(id: Int, title: String, text: String, contentIntent: PendingIntent, start: PendingIntent?) {
+        val b = Notification.Builder(context, CH_COMMUTE)
+            .setSmallIcon(R.drawable.ic_stat_dididi)
+            .setContentTitle(title)
+            .setContentText(text)
+            .setStyle(Notification.BigTextStyle().bigText(text))
+            .setContentIntent(contentIntent)
+            .setAutoCancel(true)
+            .setCategory(Notification.CATEGORY_REMINDER)
+            .setVisibility(Notification.VISIBILITY_PUBLIC)
+        start?.let { b.addAction(Notification.Action.Builder(null, "出发", it).build()) }
+        nm.notify(id, b.build())
+    }
 
     /** 锁屏时的普通推送：可清除、非常驻，手表/手环的通知转发能识别。 */
     fun push(id: Int, title: String, text: String, color: Int, contentIntent: PendingIntent, quiet: Boolean = false) {
@@ -219,6 +242,7 @@ class IslandNotifier(private val context: Context) {
         const val CH_PUSH = "alert_push"
         const val CH_MSG = "alert_msg"
         const val CH_WAKE = "wake"
+        const val CH_COMMUTE = "commute"
         const val WAKE_ID = 1002
         const val EXTRA_REQUEST_PROMOTED = "android.requestPromotedOngoing"
         fun parseColor(s: String) = runCatching { Color.parseColor(s) }.getOrDefault(Color.DKGRAY)

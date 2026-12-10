@@ -22,6 +22,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.dididi.subway.app
 import com.dididi.subway.data.CommuteRoute
 import com.dididi.subway.data.Station
+import com.dididi.subway.domain.commute.CommuteTimes
 import com.dididi.subway.trip.TripStarter
 import com.dididi.subway.ui.common.*
 import com.dididi.subway.ui.theme.D
@@ -30,8 +31,8 @@ import kotlinx.coroutines.launch
 import java.time.LocalDateTime
 
 /** 当前时间是否落在路线的生效时段（星期 + 时段），用于首页置顶。 */
-fun CommuteRoute.isActiveNow(now: LocalDateTime, s: com.dididi.subway.data.AppSettings): Boolean =
-    isActiveAt(now.dayOfWeek, now.hour * 60 + now.minute, s)
+fun CommuteRoute.isActiveNow(now: LocalDateTime, s: com.dididi.subway.data.AppSettings, clock: com.dididi.subway.domain.eta.ServiceClock): Boolean =
+    isActiveAt(now.dayOfWeek, clock.dayType(now.toLocalDate()), now.hour * 60 + now.minute, s)
 
 @Composable
 fun CommuteScreen(modifier: Modifier) {
@@ -50,7 +51,7 @@ fun CommuteScreen(modifier: Modifier) {
             item(key = "h") {
                 Column(Modifier.padding(start = 4.dp, bottom = 4.dp)) {
                     Text("日常路线", style = DType.title, color = D.colors.text)
-                    Text("生效时段内会置顶到「附近」，一键出发", style = DType.caption, color = D.colors.textSecondary)
+                    Text("生效时段内会置顶到「附近」，一键出发；长按桌面图标也能直接出发", style = DType.caption, color = D.colors.textSecondary)
                 }
             }
             if (routes.isEmpty()) item(key = "empty") {
@@ -86,11 +87,11 @@ private fun RouteCard(r: CommuteRoute, modifier: Modifier, onDelete: () -> Unit)
         val st = app.clock.serviceTime(LocalDateTime.now())
         app.planner(r.city).plan(r.fromStation, r.toStation, st.minutes, app.clock.dayType(st.date), st.date)
     }
+    val settings by app.settings.state.collectAsStateWithLifecycle()
     DCard(modifier) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(r.name, style = DType.caption.copy(fontWeight = FontWeight.SemiBold), color = D.colors.textSecondary)
             Spacer(Modifier.width(8.dp))
-            val settings by app.settings.state.collectAsStateWithLifecycle()
             val (wf, wt) = r.window(settings)
             Pill("${days(r.activeDays)} ${span(wf, wt)}")
             if (r.kind != CommuteRoute.KIND_CUSTOM) {
@@ -103,6 +104,7 @@ private fun RouteCard(r: CommuteRoute, modifier: Modifier, onDelete: () -> Unit)
             IconButton(onClick = onDelete, modifier = Modifier.size(32.dp)) { Icon(Icons.Outlined.Delete, "删除", tint = D.colors.textTertiary) }
         }
         Text("${tt.stationById[r.fromStation]?.name} → ${tt.stationById[r.toStation]?.name}", style = DType.station, color = D.colors.text)
+        if (r.kind != CommuteRoute.KIND_CUSTOM) ReminderRow(r, settings)
         Spacer(Modifier.height(10.dp))
         Row(verticalAlignment = Alignment.CenterVertically) {
             Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -116,6 +118,59 @@ private fun RouteCard(r: CommuteRoute, modifier: Modifier, onDelete: () -> Unit)
                 if (!TripStarter.startRoute(ctx, r.fromStation, r.toStation))
                     Toast.makeText(ctx, "当前时段没有可用车次", Toast.LENGTH_SHORT).show()
             })
+        }
+    }
+}
+
+/** 上班/下班路线：出门提醒（点击设置步行时间）；下班路线另显示今晚末班。 */
+@Composable
+private fun ReminderRow(r: CommuteRoute, s: com.dididi.subway.data.AppSettings) {
+    val app = LocalContext.current.app
+    val scope = rememberCoroutineScope()
+    var picking by remember { mutableStateOf(false) }
+    val st = app.clock.serviceTime(LocalDateTime.now())
+    val last = if (r.kind == CommuteRoute.KIND_PM && s.lastTrainAlert) remember(r.id, r.fromStation, r.toStation, st.date, st.minutes.toInt() / 10) {
+        CommuteTimes.lastPlan(app.planner(r.city), r.fromStation, r.toStation, st.minutes, app.clock.dayType(st.date), st.date)
+    } else null
+    val leaveText = if (r.walkMinutes > 0) "出门提醒 · 步行 ${r.walkMinutes} 分钟" else "设置出门提醒"
+    val lastText = last?.let { p ->
+        " · 末班 ${formatClock(p.departMinutes)}" + (if (r.walkMinutes > 0) "，最晚 ${formatClock(p.departMinutes - r.walkMinutes)} 出门" else "")
+    } ?: ""
+    Row(Modifier.padding(top = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+        Text(leaveText, style = DType.micro, color = if (r.walkMinutes > 0) D.colors.textSecondary else D.colors.textTertiary,
+            modifier = Modifier.clip(RoundedCornerShape(50)).pressable { picking = true }.padding(vertical = 4.dp))
+        if (lastText.isNotEmpty()) Text(lastText, style = DType.micro, color = D.colors.textSecondary)
+    }
+    if (picking) {
+        val from = app.timetable(r.city).stationById[r.fromStation]?.name ?: ""
+        AlertDialog(
+            onDismissRequest = { picking = false }, containerColor = D.colors.card,
+            title = { Text("出门提醒", style = DType.station) },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    Text("每个生效日 ${formatClock(r.window(s).first.toDouble())} 提醒你几点出门刚好赶上车。选从出发地走到${from}要多久：",
+                        style = DType.body, color = D.colors.textSecondary)
+                    WalkChips(r.walkMinutes) { v -> picking = false; scope.launch { app.db.commuteDao().upsert(r.copy(walkMinutes = v)) } }
+                }
+            },
+            confirmButton = { DButton("关闭", kind = BtnKind.Ghost, onClick = { picking = false }) },
+        )
+    }
+}
+
+private val WALK_OPTIONS = listOf(0, 3, 5, 8, 10, 15, 20, 30)
+
+/** 步行时间选择：0 = 不提醒。 */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun WalkChips(value: Int, onPick: (Int) -> Unit) {
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        WALK_OPTIONS.forEach { v ->
+            val sel = v == value
+            Text(if (v == 0) "不提醒" else "$v 分钟", style = DType.caption.copy(fontWeight = FontWeight.SemiBold),
+                color = if (sel) D.colors.onAccent else D.colors.text,
+                modifier = Modifier.clip(RoundedCornerShape(10.dp)).background(if (sel) D.colors.accent else D.colors.chip)
+                    .pressable { onPick(v) }.padding(horizontal = 12.dp, vertical = 8.dp))
         }
     }
 }
@@ -149,6 +204,7 @@ private fun EditRouteSheet(onDismiss: () -> Unit, onSave: (CommuteRoute) -> Unit
     var from by remember { mutableStateOf<Station?>(null) }
     var to by remember { mutableStateOf<Station?>(null) }
     var picking by remember { mutableStateOf<String?>(null) }
+    var walk by remember { mutableIntStateOf(0) }
 
     ModalBottomSheet(onDismissRequest = onDismiss, containerColor = D.colors.card, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
         Column(Modifier.padding(horizontal = 20.dp).padding(bottom = 24.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
@@ -171,6 +227,10 @@ private fun EditRouteSheet(onDismiss: () -> Unit, onSave: (CommuteRoute) -> Unit
                     }
                 }
             }
+            if (PRESETS[preset].second != CommuteRoute.KIND_CUSTOM) {
+                Text("出门提醒：走到起点站要多久（时段开始时提醒几点出门）", style = DType.caption, color = D.colors.textSecondary)
+                WalkChips(walk) { walk = it }
+            }
             OutlinedTextField(name, { name = it }, label = { Text("名称") }, singleLine = true, modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(14.dp))
             val ok = from != null && to != null && from != to
             DButton("保存", haptic = true, modifier = Modifier.fillMaxWidth().then(if (ok) Modifier else Modifier.padding(0.dp)),
@@ -181,7 +241,8 @@ private fun EditRouteSheet(onDismiss: () -> Unit, onSave: (CommuteRoute) -> Unit
                     val (f, t) = if (kind == CommuteRoute.KIND_CUSTOM) 0 to 1440 else CommuteRoute(name = "", fromStation = "", toStation = "", kind = kind).window(settings)
                     onSave(CommuteRoute(name = name.ifBlank { "路线" }, fromStation = from!!.id, toStation = to!!.id,
                         activeDays = if (kind == CommuteRoute.KIND_CUSTOM) 0b1111111 else 0b0011111,
-                        activeFrom = f, activeTo = t, city = ctx.app.cityId, kind = kind))
+                        activeFrom = f, activeTo = t, city = ctx.app.cityId, kind = kind,
+                        walkMinutes = if (kind == CommuteRoute.KIND_CUSTOM) 0 else walk))
                 })
         }
     }

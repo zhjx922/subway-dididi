@@ -37,6 +37,9 @@ fun SettingsSheet(onDismiss: () -> Unit) {
             LeadPicker("进站提醒", "等车时列车进站前提醒", s.boardLeadSec) { v -> store.update { it.copy(boardLeadSec = v) } }
             HorizontalDivider(thickness = 1.dp, color = D.colors.hairline)
             CommuteHours(s) { f -> store.update(f) }
+            Toggle("末班车提醒", "「下班」路线在末班车出发前 30 分钟、15 分钟各提醒一次；设了出门提醒的会算上步行时间；当天已经坐这条路线回家就不提醒", s.lastTrainAlert) { v ->
+                store.update { it.copy(lastTrainAlert = v) }
+            }
             HorizontalDivider(thickness = 1.dp, color = D.colors.hairline)
             com.dididi.subway.ui.common.NotifyGuideSection()
             HorizontalDivider(thickness = 1.dp, color = D.colors.hairline)

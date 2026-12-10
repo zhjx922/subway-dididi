@@ -151,6 +151,7 @@ class TripService : LifecycleService() {
             journeyProgress = journey.progressAt(now),
             alertIcon = alertIcon,
             island = app.settings.value.island,
+            actions = actions(trip, phase),
         )
         val n = notifier.build(content, openApp(this))
         if (Build.VERSION.SDK_INT >= 34) {
@@ -158,6 +159,17 @@ class TripService : LifecycleService() {
             catch (e: SecurityException) { fgsType = ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE; startForeground(NOTIF_ID, n, fgsType) }
         } else startForeground(NOTIF_ID, n)
         return phase is TripPhase.Arrived
+    }
+
+    /** 通知按钮：等车时"已上车/下一班"，发车后还没确认上车时"没赶上"，都带"结束"。 */
+    private fun actions(trip: Trip, phase: TripPhase): List<Pair<String, PendingIntent>> {
+        fun a(label: String, action: String) = label to TripActionReceiver.intent(this, action)
+        val end = a("结束", TripActionReceiver.ACTION_END)
+        return when {
+            phase is TripPhase.Waiting -> listOf(a("已上车", TripActionReceiver.ACTION_BOARD), a("下一班", TripActionReceiver.ACTION_NEXT), end)
+            TripLogic.missableLeg(trip, phase) != null -> listOf(a("没赶上", TripActionReceiver.ACTION_NEXT), end)
+            else -> listOf(end)
+        }
     }
 
     private fun clock(min: Double): String { val m = min.toInt() % 1440; return "%d:%02d".format(m / 60, m % 60) }
@@ -277,6 +289,35 @@ class AlertReceiver : BroadcastReceiver() {
     companion object {
         const val ALERT_ID_BASE = 2000
         const val PUSH_ID_BASE = 3000
+    }
+}
+
+/** 常驻通知上的按钮：锁屏时不用打开 App 就能确认上车、改坐下一班或结束行程。 */
+class TripActionReceiver : BroadcastReceiver() {
+    override fun onReceive(context: Context, intent: Intent) {
+        val a = context.app
+        val trip = a.trips.trip.value ?: return
+        val now = a.clock.serviceTime(LocalDateTime.now()).minutes
+        when (intent.action) {
+            ACTION_BOARD -> (TripLogic.phase(trip, now) as? TripPhase.Waiting)?.let { p ->
+                a.trips.update { TripLogic.boardNow(it, p.legIndex, now) }
+            }
+            ACTION_NEXT -> if (!TripStarter.nextTrain(context))
+                android.widget.Toast.makeText(context, "已经没有后续班次了", android.widget.Toast.LENGTH_SHORT).show()
+            ACTION_END -> a.trips.set(null)
+        }
+    }
+
+    companion object {
+        const val ACTION_BOARD = "com.dididi.subway.trip.BOARD"
+        const val ACTION_NEXT = "com.dididi.subway.trip.NEXT"
+        const val ACTION_END = "com.dididi.subway.trip.END"
+
+        fun intent(ctx: Context, action: String): PendingIntent = PendingIntent.getBroadcast(
+            ctx, when (action) { ACTION_BOARD -> 110; ACTION_NEXT -> 111; else -> 112 },
+            Intent(ctx, TripActionReceiver::class.java).setAction(action),
+            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
+        )
     }
 }
 

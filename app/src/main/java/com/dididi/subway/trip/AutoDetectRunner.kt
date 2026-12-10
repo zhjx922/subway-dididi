@@ -23,7 +23,7 @@ object AutoDetectRunner {
         if (!a.settings.value.autoDetect) return null
         if (override == null && ContextCompat.checkSelfPermission(ctx, Manifest.permission.ACCESS_COARSE_LOCATION) != PackageManager.PERMISSION_GRANTED) return null
         val now = LocalDateTime.now()
-        val routes = a.db.commuteDao().all(a.cityId).first().filter { it.isActiveNow(now, a.settings.value) }
+        val routes = a.db.commuteDao().all(a.cityId).first().filter { it.isActiveNow(now, a.settings.value, a.clock) }
         if (routes.isEmpty()) return null
 
         val (fix, prev) = override ?: run {
